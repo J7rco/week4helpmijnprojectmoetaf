@@ -29,10 +29,6 @@ public class PatientController extends ApiController {
         return sendGetRequest(REQUESTMAPPING + "/all", true);
     }
 
-    @GetMapping(value = "/get/{id}")
-    public ResponseEntity<String> getPatientById(@PathVariable String id){
-        return sendGetRequest(REQUESTMAPPING + "/get/" + id, true);
-    }
 
     @GetMapping("/getByPersoonID/{persoonID}")
     public ResponseEntity<String> getPatientByPersoonID(@PathVariable String persoonID){
