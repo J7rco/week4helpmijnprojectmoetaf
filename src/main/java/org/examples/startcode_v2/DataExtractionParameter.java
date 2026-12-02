@@ -1,6 +1,5 @@
 package org.examples.startcode_v2;
 
-import lombok.Getter;
 
 public class DataExtractionParameter {
     private String parameter;
