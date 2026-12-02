@@ -1,6 +1,7 @@
 ### IntelliJ IDEA ###
 out/
 !**/src/main/**/out/
+src/config.js
 !**/src/test/**/out/
 
 ### Eclipse ###
