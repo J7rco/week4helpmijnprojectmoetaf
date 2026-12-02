@@ -29,12 +29,10 @@ public class PatientController extends ApiController {
         return sendGetRequest(REQUESTMAPPING + "/all", true);
     }
 
-
-    @GetMapping("/getByPersoonID/{persoonID}")
-    public ResponseEntity<String> getPatientByPersoonID(@PathVariable String persoonID){
-        return sendGetRequest(REQUESTMAPPING + "/getByPersoonID/" + persoonID, true);
+    @GetMapping(value = "/get/{id}")
+    public ResponseEntity<String> getPatientById(@PathVariable String id){
+        return sendGetRequest(REQUESTMAPPING + "/get/" + id, true);
     }
-
     @PostMapping(value = "/insert")
     public ResponseEntity<String> insertPatient(@RequestBody Map<String, Object> patient) throws JsonProcessingException {
         int insertedPersoonId = persoonController.forwardToInsertPersoon(patient);
