@@ -95,40 +95,47 @@ function showPatientDetails(){
 
 function fillPatientDetailsFields(patientData){
     try {
-        document.getElementById("inputTitels").value = patientData.persoonByPersoonid.titels
-        document.getElementById("inputVoornaam").value = patientData.persoonByPersoonid.voornamen
-        document.getElementById("inputInitialen").value = patientData.persoonByPersoonid.initialen
-        document.getElementById("inputRoepnaam").value = patientData.persoonByPersoonid.roepnaam
-        document.getElementById("inputVoorvoegsels").value = patientData.persoonByPersoonid.voorvoegsels
-        document.getElementById("inputAchternaam").value = patientData.persoonByPersoonid.achternaam
-        document.getElementById("inputGeslacht").value = patientData.geslacht
+        const persoon = patientData.public_persoon
+        const woning = patientData.public_woonsituaties[0] || {}   // leeg object als er geen woonsituatie is
+
+        // Persoonsgegevens (tabel persoon)
+        document.getElementById("inputTitels").value = persoon.titels
+        document.getElementById("inputVoornaam").value = persoon.voornamen
+        document.getElementById("inputInitialen").value = persoon.initialen
+        document.getElementById("inputRoepnaam").value = persoon.roepnaam
+        document.getElementById("inputVoorvoegsels").value = persoon.voorvoegsels
+        document.getElementById("inputAchternaam").value = persoon.achternaam
+        document.getElementById("inputGeslacht").value = persoon.geslacht ? persoon.geslacht.trim() : ""
+        document.getElementById("inputStraat").value = persoon.straat
+        document.getElementById("inputHuisnummer").value = persoon.huisnummer
+        document.getElementById("inputPostcode").value = persoon.postcode
+        document.getElementById("inputWoonplaats").value = persoon.woonplaats
+        document.getElementById("inputGemeente").value = persoon.gemeente
+        document.getElementById("inputEmailadres").value = persoon.emailadres
+        document.getElementById("inputTelefoonnummer").value = persoon.telefoonnummer
+
+        // Patiëntgegevens (tabel patient)
         document.getElementById("inputGebdat").value = patientData.geboortedatum
-        document.getElementById("inputStraat").value = patientData.straat
-        document.getElementById("inputPostcode").value = patientData.postcode
-        document.getElementById("inputHuisnummer").value = patientData.huisnummer
-        document.getElementById("inputWoonplaats").value = patientData.woonplaats
-        document.getElementById("inputGemeente").value = patientData.gemeente
-        document.getElementById("inputEmailadres").value = patientData.emailadres
-        document.getElementById("inputTelefoonnummer").value = patientData.telefoonnummer
-        document.getElementById("inputWoningdatum").value = patientData.woningdatum
-        document.getElementById("WoningTypeCodelijst").value = patientData.woningtype
-        document.getElementById("WoonOmstandigheidCodelijst").value = patientData.woningomstandigheid
-        document.getElementById("WoningAanpassingCodelijst").value = patientData.woningaanpassing
-        document.getElementById("inputToelWoning").value = patientData.woningtoelichting
         document.getElementById("inputIQ").value = patientData.iq
 
-        document.getElementById("inputPatientID").value = patientData.patientid
-        document.getElementById("inputPersoonID").value = patientData.persoonByPersoonid.persoonid
+        // Woonsituatie (nieuwste regel uit tabel woonsituatie)
+        document.getElementById("inputWoningdatum").value = woning.datum ?? ""
+        document.getElementById("WoningTypeCodelijst").value = woning.woningtype ?? ""
+        document.getElementById("WoonOmstandigheidCodelijst").value = woning.woonomstandigheid ?? ""
+        document.getElementById("WoningAanpassingCodelijst").value = woning.woningaanpassing ?? ""
+        document.getElementById("inputToelWoning").value = woning.toelichting ?? ""
+
+        // Verborgen ID-velden (patiëntnummer = persoonnummer)
+        document.getElementById("inputPersoonID").value = persoon.persoon_id
     }
     catch (error) {
         console.error("Velden invullen mislukt:", error)
     }
 }
-
 function getPatientInfo(patientID){
     return $.getJSON("patient/get/" + patientID, {}, function(result){
-        fillPatientDetailsFields(result.patient);
-        return result.patient;
+        fillPatientDetailsFields(result.patient_by_pk);
+        return result.patient_by_pk;
     })
 }
 
