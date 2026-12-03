@@ -54,12 +54,13 @@
 </header>
 <div id="editPatient">
     <div class="btn-group" role="group" id="patientEditOptionsGroup">
-        <button type="button" class="btn" onclick="patientOpslaan()">Patiënt opslaan</button>
+        <button type="button" class="btn" onclick=savePatientAccountChanges() >Patiënt opslaan</button>
     </div>
 </div>
 
 
 <div id="patient_new_alert" class="row"></div>
+<div id="patient_update_alert" class="row"></div>
 <div class="patient-details">
     <form class="row g-3" id="patient-details-form">
 
@@ -230,7 +231,7 @@
 
         <div class="col-md-6">
             <label for="WoningAanpassingCodelijst" class="form-label">Woning Aanpassinglijst</label>
-            <select id="WoningAanpassingCodelijst" class="form-control">
+            <select  id="WoningAanpassingCodelijst" class="form-control" onchange="onchange(this.value)">
                 <option value="" selected disabled hidden>Selecteer woningtype</option>
                 <option value="467158009">Badstoel en/of douchestoel</option>
                 <option value="465153004">Traplift</option>

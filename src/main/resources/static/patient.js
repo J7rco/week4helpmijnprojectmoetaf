@@ -67,16 +67,49 @@ function getBasicPatientObjFromForm(){
         "woningomstandigheid":replaceEmptyStrWithNull(document.getElementById("WoonOmstandigheidCodelijst").value),
         "woningaanpassing":replaceEmptyStrWithNull(document.getElementById("WoningAanpassingCodelijst").value),
         "woningtoelichting":replaceEmptyStrWithNull(document.getElementById("inputToelWoning").value),
-        "iq":replaceEmptyStrWithNull(document.getElementById("inputIQ").value),
+        "iq":parseInt(document.getElementById("inputIQ").value) || null,
+        "persoonid":parseInt(document.getElementById("inputPersoonID").value),
 
     }
 }
 
 function updatePatient(patient){
+    const variables = {
+        id: patient.persoonid,
+        persoon: {
+            titels: patient.titels,
+            initialen: patient.initialen,
+            voorvoegsels: patient.voorvoegsels,
+            achternaam: patient.achternaam,
+            voornamen: patient.voornamen,
+            roepnaam: patient.roepnaam,
+            geslacht: patient.geslacht,
+            straat: patient.straat,
+            postcode: patient.postcode,
+            huisnummer: patient.huisnummer,
+            woonplaats: patient.woonplaats,
+            gemeente: patient.gemeente,
+            emailadres: patient.emailadres,
+            telefoonnummer: patient.telefoonnummer
+        },
+        patient: {
+            geboortedatum: patient.geboortedatum,
+            iq: patient.iq
+        },
+        woningen: patient.woningdatum ? [{
+            persoon_id: patient.persoonid,
+            datum: patient.woningdatum,
+            woningtype: patient.woningtype,
+            woonomstandigheid: patient.woningomstandigheid,
+            woningaanpassing: patient.woningaanpassing,
+            toelichting: patient.woningtoelichting
+        }] : []
+    }
+
     return $.ajax(
         "/patient/update",
         {
-            data: JSON.stringify(patient),
+            data: JSON.stringify(variables),
             contentType: "application/json",
             dataType: 'json',
             type: "POST",
@@ -120,12 +153,12 @@ function fillPatientDetailsFields(patientData){
 
         // Woonsituatie (nieuwste regel uit tabel woonsituatie)
         document.getElementById("inputWoningdatum").value = woning.datum ?? ""
-        document.getElementById("WoningTypeCodelijst").value = woning.woningtype ?? ""
-        document.getElementById("WoonOmstandigheidCodelijst").value = woning.woonomstandigheid ?? ""
-        document.getElementById("WoningAanpassingCodelijst").value = woning.woningaanpassing ?? ""
+        document.getElementById("WoningTypeCodelijst").value = woning.woningtype ? woning.woningtype.trim() : ""
+        document.getElementById("WoonOmstandigheidCodelijst").value = woning.woonomstandigheid ? String(woning.woonomstandigheid).trim() : ""
+        document.getElementById("WoningAanpassingCodelijst").value = woning.woningaanpassing ? String(woning.woningaanpassing).trim() : ""
         document.getElementById("inputToelWoning").value = woning.toelichting ?? ""
 
-        // Verborgen ID-velden (patiëntnummer = persoonnummer)
+        // Verborgen ID-velden persoonnummer)
         document.getElementById("inputPersoonID").value = persoon.persoon_id
     }
     catch (error) {
@@ -145,13 +178,12 @@ function getSelectedPatientId(){
 
 function savePatientAccountChanges(){
     let patient = getBasicPatientObjFromForm()
-    patient["patientid"] = parseInt(document.getElementById("inputPatientID").value)
     patient["persoonid"] = parseInt(document.getElementById("inputPersoonID").value)
 
-    updatePatient(patient).then(data => updatePersoon(patient, data)).done(function(){
+    updatePatient(patient).done(function(){{
         displayAlert("patient_update_alert", "Wijzigingen opgeslagen!", "success")
         window.location.reload()
-    }).fail(function(){
+    }}).fail(function(){
         displayAlert("patient_update_alert", "Wijzigingen konden niet worden opgeslagen, probeer het later nog eens", "danger")
     })
 }
@@ -161,4 +193,8 @@ function loadPatientDetails(){
     $.getJSON("/patient/get/" + patientID, {}, function(result){
         fillPatientDetailsFields(result.patient[0])
     })
+}
+
+function  changeResult(){
+
 }
