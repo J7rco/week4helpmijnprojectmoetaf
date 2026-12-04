@@ -18,6 +18,7 @@ import java.util.Objects;
 @RestController // This means that this class is a Controller
 @RequestMapping(path="/patient")
 public class PatientController extends ApiController {
+
     private final String REQUESTMAPPING = "/patient"; // this MUST equal the requestmapping in hasura!
     @Autowired
     private ControllerService controllerService;
@@ -47,17 +48,8 @@ public class PatientController extends ApiController {
     }
 
     @PostMapping(value = "/update")
-    public ResponseEntity<String> updatePatient(@RequestBody Map<String, Object> patient) throws JsonProcessingException {
-        JSONObject obj = controllerService.extractDataFromMap(patient, DataExtractionParameterLists.PATIENT_LIST);
-        JSONObject superObj = new JSONObject();
-        superObj.put("patient", obj);
-        superObj.put("patientID", patient.get("persoonid"));
-        String jsonInputString = superObj.toString();
-
-        if (Objects.equals(persoonController.updatePersoon(patient), FAILEDREQUEST)){
-            return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(500)); // if updating the persoon data fails, forward the info and stop processing
-        }
-        return sendPostRequest(REQUESTMAPPING + "/update", jsonInputString, true);
+    public ResponseEntity<String> updatePatient(@RequestBody String patient) {
+        return sendPostRequest(REQUESTMAPPING + "/update", patient, true);
     }
 
     @DeleteMapping(value = "/delete/{id}")
