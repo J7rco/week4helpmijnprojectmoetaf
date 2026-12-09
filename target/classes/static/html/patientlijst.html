@@ -12,12 +12,12 @@
 
     <!-- eigen scripts en styles (met "/" vooraan) -->
     <script src="/js/utils.js"></script>
+    <script src="/js/patientlijst.js"></script>
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/nav.css">
 </head>
 
 <body onload="toonPatienten()">
-
 <header>
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="navbar" id="navbarSupportedContent">
@@ -30,37 +30,16 @@
 <div class="container mt-3">
     <h1>Patiënten</h1>
     <div id="lijst_alert"></div>
+
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" class="btn btn-primary" onclick="nieuwePatient()">
+            <i class="bi bi-plus-lg"></i> Voeg nieuwe patiënt toe
+        </button>
+    </div>
+
     <ul id="patientenLijst" class="list-group"></ul>
 </div>
 
-<script>
-    function toonPatienten() {
-        $.getJSON("/patient/all", function (result) {
-            const patienten = Object.values(result)[0] || []     // Hasura: {"patient": [...]}
-            const lijst = document.getElementById("patientenLijst")
 
-            patienten.forEach(function (p) {
-                const id = p.persoon_id
-
-                // Maak eerst de regel aan, zodat de volgorde gelijk blijft
-                const li = document.createElement("a")
-                li.className = "list-group-item list-group-item-action"
-                li.href = "/html/patient.html?patientID=" + id
-                li.textContent = "Patiënt " + id
-                lijst.append(li)
-
-                // Haal daarna de naam op (zelfde aanroep als de patiëntpagina gebruikt)
-                $.getJSON("/patient/get/" + id, function (detail) {
-                    const persoon = detail.patient_by_pk && detail.patient_by_pk.public_persoon
-                    if (persoon) {
-                        li.textContent = (persoon.roepnaam || persoon.voornamen || "") + " " + (persoon.achternaam || "")
-                    }
-                })
-            })
-        }).fail(function () {
-            displayAlert("lijst_alert", "Patiënten konden niet worden geladen", "danger")
-        })
-    }
-</script>
 </body>
 </html>
