@@ -17,7 +17,7 @@ function toonPatienten() {
             $.getJSON("/patient/get/" + id, function (detail) {
                 const persoon = detail.patient_by_pk && detail.patient_by_pk.public_persoon
                 if (persoon) {
-                    li.textContent = (persoon.roepnaam || persoon.voornamen || "") + " " + (persoon.achternaam || "")
+                    li.textContent = ( persoon.voornamen || "" ||persoon.roepnaam ) + " " + (persoon.voorvoegsels || "")+ " " + (persoon.achternaam || "")
                 }
             })
         })
@@ -26,11 +26,6 @@ function toonPatienten() {
     })
 }
 
-
-// Bij een nieuwe patiënt is er nog geen woonsituatie
-function verbergWoonsituatie() {
-    $("#nieuwePatientForm .woonsituatie").hide()
-}
 
 // Gebruikt getBasicPatientObjFromForm() uit patient.js en splitst in persoon + patient
 function leesNieuwePatientFormulier() {

@@ -13,7 +13,6 @@ const CODELIJSTEN = {
         "AANLW": "Aanleunwoning",
         "WOONB": "Woonboot",
         "WOONW": "Woonwagen",
-        "AWBZIN": "Instelling AWBZ",
         "WLZIN": "Instelling WLZ",
         "ZVWIN": "Instelling ZVW",
         "WMOIN": "Instelling WMO",
