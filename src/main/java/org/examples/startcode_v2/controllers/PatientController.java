@@ -15,10 +15,10 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 
-@RestController // This means that this class is a Controller
+@RestController
 @RequestMapping(path="/patient")
 public class PatientController extends ApiController {
-    private final String REQUESTMAPPING = "/patient"; // this MUST equal the requestmapping in hasura!
+    private final String REQUESTMAPPING = "/patient";
     @Autowired
     private ControllerService controllerService;
     @Autowired
