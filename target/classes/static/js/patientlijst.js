@@ -25,3 +25,49 @@ function toonPatienten() {
         displayAlert("lijst_alert", "Patiënten konden niet worden geladen", "danger")
     })
 }
+
+
+// Bij een nieuwe patiënt is er nog geen woonsituatie
+function verbergWoonsituatie() {
+    $("#nieuwePatientForm .woonsituatie").hide()
+}
+
+// Gebruikt getBasicPatientObjFromForm() uit patient.js en splitst in persoon + patient
+function leesNieuwePatientFormulier() {
+    const f = getBasicPatientObjFromForm()
+    return {
+        persoon: {
+            titels: f.titels, initialen: f.initialen, voorvoegsels: f.voorvoegsels,
+            voornamen: f.voornamen, roepnaam: f.roepnaam, achternaam: f.achternaam,
+            geslacht: f.geslacht,
+            straat: f.straat, huisnummer: f.huisnummer, postcode: f.postcode,
+            woonplaats: f.woonplaats, gemeente: f.gemeente,
+            emailadres: f.emailadres, telefoonnummer: f.telefoonnummer
+            // geen persoon_id: die maakt de database zelf aan
+        },
+        patient: {
+            geboortedatum: f.geboortedatum,
+            iq: f.iq
+        }
+    }
+}
+
+// Wordt aangeroepen door de Opslaan-knop in de pop-up
+function nieuwePatientOpslaan(event) {
+    event.preventDefault()   // voorkomt dat de pagina herlaadt
+
+    $.ajax("/patient/insert", {
+        data: JSON.stringify(leesNieuwePatientFormulier()),
+        contentType: "application/json",
+        dataType: "json",
+        type: "POST"
+    }).done(function () {
+        bootstrap.Modal.getInstance(document.getElementById("nieuwePatientModal")).hide()
+        document.getElementById("nieuwePatientForm").reset()
+        document.getElementById("patientenLijst").innerHTML = ""
+        toonPatienten()
+        displayAlert("lijst_alert", "Patiënt toegevoegd!", "success")
+    }).fail(function () {
+        displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen, kijk in de IntelliJ-console wat Hasura terugstuurde", "danger")
+    })
+}

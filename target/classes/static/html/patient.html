@@ -25,6 +25,7 @@
     <script type="text/javascript" src="../js/utils.js"></script>
     <script type="text/javascript" src="../js/persoon.js"></script>
     <script type="text/javascript" src="../js/patient.js"></script>
+    <script type="text/javascript" src="../js/patientformulier.js"></script>
     <!-- <script type="text/javascript" th:src="@{js/database/behandelCombinatie.js}"></script>
     <script type="text/javascript" th:src="@{js/database/diagnose.js}"></script> -->
     <!-- <script type="text/javascript" th:src="@{js/utils.js}"></script> -->
@@ -38,7 +39,7 @@
 </head>
 
 
-<body onload="showPatientDetails()">>
+<body onload="laadPatientFormulier('#patient-details-form', showPatientDetails)">
 <header>
     <div th:fragment="header" class="header">
         <nav class="navbar navbar-expand-lg bg-body-tertiary">
@@ -64,192 +65,6 @@
 <div id="patient_update_alert" class="row"></div>
 <div class="patient-details">
     <form class="row g-3" id="patient-details-form">
-
-        <!-- Naam Gegevens -->
-
-        <div class="col-md-6">
-            <b>Naamgegevens</b>
-        </div>
-
-        <div class="col-md-3 form-filler">
-            <input type="number" id="inputPersoonID">
-        </div>
-
-        <div class="col-md-3 form-filler">
-            <input type="number" id="inputPatientID">
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputVoornaam" class="form-label">Voornamen</label>
-            <input type="text" id="inputVoornaam" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputRoepnaam" class="form-label">Roepnaam</label>
-            <input type="text" id="inputRoepnaam" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputAchternaam" class="form-label">Achternaam</label>
-            <input type="text" id="inputAchternaam" class="form-control" required>
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputTitels" class="form-label">Titels</label>
-            <input type="text" id="inputTitels" class="form-control">
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputInitialen" class="form-label">Initialen</label>
-            <input type="text" id="inputInitialen" class="form-control">
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputVoorvoegsels" class="form-label">Voorvoegsels</label>
-            <input type="text" id="inputVoorvoegsels" class="form-control">
-        </div>
-
-        <!-- Extra gegevens-->
-
-        <div class="col-md-12">
-            <b>Persoonsgegevens</b>
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputGeslacht" class="form-label">Geslacht</label>
-            <select id="inputGeslacht" class="form-control">
-                <option value="" selected disabled hidden>Selecteer geslacht</option>
-                <option value="M">Man</option>
-                <option value="F">Vrouw</option>
-                <option value="UN">Anders</option>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputGebdat" class="form-label">Geboortedatum</label>
-            <input type="date" id="inputGebdat" class="form-control" required>
-        </div>
-
-        <div class="col-md-2">
-            <label for="inputIQ" class="form-label">IQ</label>
-            <input type="number" id="inputIQ" class="form-control">
-        </div>
-
-        <!-- Adres gegevens -->
-
-        <div class="col-md-12">
-            <b>Adresgegevens</b>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputStraat" class="form-label">Straat</label>
-            <input type="text" id="inputStraat" class="form-control">
-        </div>
-
-        <div class="col-md-3">
-            <label for="inputHuisnummer" class="form-label">Huisnummer</label>
-            <input type="text" id="inputHuisnummer" class="form-control">
-        </div>
-
-        <div class="col-md-3">
-            <label for="inputPostcode" class="form-label">Postcode</label>
-            <input type="text" id="inputPostcode" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputWoonplaats" class="form-label">Woonplaats</label>
-            <input type="text" id="inputWoonplaats" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputGemeente" class="form-label">Gemeente</label>
-            <input type="text" id="inputGemeente" class="form-control" required>
-        </div>
-
-        <!-- Contact gegevens -->
-
-        <div class="col-md-12">
-            <b>Contactgegevens</b>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputEmailadres" class="form-label">Emailadres</label>
-            <input type="text" id="inputEmailadres" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputTelefoonnummer" class="form-label">Telefoonnummer</label>
-            <input type="text" id="inputTelefoonnummer" class="form-control">
-        </div>
-
-        <!--         Woonsituatie  -->
-
-        <div class="col-md-12">
-            <b>Woonsituatie</b>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputWoningdatum" class="form-label">Woningdatum</label>
-            <input type="date" id="inputWoningdatum" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-            <label for="WoningTypeCodelijst" class="form-label">Woning Type</label>
-            <select id="WoningTypeCodelijst" class="form-control">
-                <option value="" selected disabled hidden>Selecteer woningtype</option>
-                <option value="BOVENW">Bovenwoning</option>
-                <option value="BENEDENW">Benedenwoning</option>
-                <option value="EENGEZW">Eengezinswoning</option>
-                <option value="FLATW">Appartement of flatwoning</option>
-                <option value="AANLW">Aanleunwoning</option>
-                <option value="WOONB">Woonboot</option>
-                <option value="WOONW">Woonwagen</option>
-                <option value="AWBZIN">Instelling AWBZ</option>
-                <option value="WLZIN">Instelling WLZ</option>
-                <option value="ZVWIN">Instelling ZVW</option>
-                <option value="WMOIN">Instelling WMO</option>
-                <option value="AZC">Asielzoekers-centrum</option>
-                <option value="DAKLOO">Dakloos</option>
-                <option value="OTH">Anders</option>
-            </select>
-        </div>
-
-        <div class="col-md-6">
-            <label for="WoonOmstandigheidCodelijst" class="form-label">Woning Omstandigheid</label>
-            <select id="WoonOmstandigheidCodelijst" class="form-control">
-                <option value="" selected disabled hidden>Selecteer woningtype</option>
-                <option value="160708008">Huis bevat trap</option>
-                <option value="609241003">Woont in appartement met lift</option>
-                <option value="715758005">Toegang tot woning via trap</option>
-                <option value="424948003">Ingang van woning geblokkeerd</option>
-                <option value="423155007">Huis bevat structurele belemmering voor verplaatsing	</option>
-                <option value="424661000">Rommelige leefruimte</option>
-                <option value="424415008">Vieze leefomstandigheden</option>
-                <option value="224152001">Houdt huisdieren</option>
-                <option value="423527000">Vloerbedekking onveilig</option>
-            </select>
-        </div>
-
-        <div class="col-md-6">
-            <label for="WoningAanpassingCodelijst" class="form-label">Woning Aanpassinglijst</label>
-            <select  id="WoningAanpassingCodelijst" class="form-control" onchange="onchange(this.value)">
-                <option value="" selected disabled hidden>Selecteer woningtype</option>
-                <option value="467158009">Badstoel en/of douchestoel</option>
-                <option value="465153004">Traplift</option>
-                <option value="465302005">Aangepast toilet</option>
-                <option value="705401004">Aangepast bed</option>
-                <option value="705390009">Woningaanpassing</option>
-                <option value="360303004">Wandbeugel</option>
-            </select>
-        </div>
-
-        <div class="col-md-6">
-            <label for="inputToelWoning" class="form-label">Toelichting Woning</label>
-            <input type="text" id="inputToelWoning" class="form-control">
-        </div>
-
-        <div class="col-md-6 form-filler"></div>
-
     </form>
 </div>
 
