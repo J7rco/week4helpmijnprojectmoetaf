@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragments/head}">
+    <meta charset="UTF-8">
+    <title>Patiëntgegevens</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/form.css">
+
+    <link rel="stylesheet" href="../css/nav.css">
+</head>
+<body onload="getAll()">
+<div id="deleteModal" th:insert="~{fragments/confirm_delete_patient::modal}"></div>
+<div id="behandelrelatieModal" th:insert="~{fragments/confirm_stop_behandelrelatie::modal}"></div>
+<header th:insert="~{fragments/header_arts::header}"></header>
+<div id="editPatient">
+    <div class="btn-group" role="group" id="patientEditOptionsGroup">
+        <button type="button" class="btn" onclick="updatePatient()">Wijzigingen opslaan</button>
+        <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#deletePatientModal">Patiënt verwijderen</button>
+        <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#deleteBehandelRelatieModal">Behandelrelatie stopzetten</button>
+    </div>
+</div>
+<div id="patient_details_alert" class="row"></div>
+<div class="patient-details row" th:insert="~{fragments/patient_tabs}">
+</div>
+</body>
+</html>
