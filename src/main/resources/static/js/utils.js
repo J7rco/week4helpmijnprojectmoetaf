@@ -1,29 +1,35 @@
-// Kleine hulpfuncties die patient.js en persoon.js gebruiken.
-
-function legeTekstNaarNull(waarde) {
-    return waarde === "" || waarde === undefined ? null : waarde
-}
-
-function naarGetalOfNull(waarde) {
-    const getal = parseInt(waarde)
-    return isNaN(getal) ? null : getal
-}
-
-function haalParameterUitURL(naam) {
-    return new URLSearchParams(window.location.search).get(naam)
-}
-
-// Toont een Bootstrap-melding in het element met het opgegeven id.
-// soort: "success" (groen), "danger" (rood), "warning" (geel), ...
-function toonMelding(elementId, bericht, soort) {
-    const element = document.getElementById(elementId)
-    if (!element) {
-        console.log(bericht)
-        return
+function replaceEmptyStrWithNull(input){
+    if (input === "" || input === '') {
+        return null
     }
-    element.innerHTML =
-        '<div class="alert alert-' + soort + ' alert-dismissible" role="alert">' +
-        bericht +
-        '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+    return input
+}
+
+function displayAlert(divID, message, type){
+    const alertPlaceholder = document.getElementById(divID)
+    const wrapper = document.createElement('div')
+    wrapper.innerHTML = [
+        `<div class="alert alert-${type} alert-dismissible" role="alert">`,
+        `   <div>${message}</div>`,
+        '   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>',
         '</div>'
+    ].join('')
+
+    alertPlaceholder.append(wrapper)
+}
+
+function hideModal(){
+    document.getElementById("deletePatientModal").hide()
+}
+
+function getParamFromURL(param){
+    let params = new URLSearchParams(document.location.search)
+    return params.get(param)
+}
+
+function logout(){
+    sessionStorage.removeItem("artsID")
+    sessionStorage.removeItem("persoonID")
+    sessionStorage.removeItem("selectedPatientID")
+    window.location.href = "/logout"
 }
