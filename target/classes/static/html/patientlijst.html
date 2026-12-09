@@ -1,26 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:insert="~{fragments/head}">
+<html lang="nl">
+<head>
     <meta charset="UTF-8">
-    <title>Patiëntgegevens</title>
-    <link rel="stylesheet" href="../css/styles.css">
-    <link rel="stylesheet" href="../css/form.css">
+    <title>Patiënten</title>
 
-    <link rel="stylesheet" href="../css/nav.css">
+    <!-- bootstrap + icons + jquery -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- eigen scripts en styles (met "/" vooraan) -->
+    <script src="/js/utils.js"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/nav.css">
 </head>
-<body onload="getAll()">
-<div id="deleteModal" th:insert="~{fragments/confirm_delete_patient::modal}"></div>
-<div id="behandelrelatieModal" th:insert="~{fragments/confirm_stop_behandelrelatie::modal}"></div>
-<header th:insert="~{fragments/header_arts::header}"></header>
-<div id="editPatient">
-    <div class="btn-group" role="group" id="patientEditOptionsGroup">
-        <button type="button" class="btn" onclick="updatePatient()">Wijzigingen opslaan</button>
-        <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#deletePatientModal">Patiënt verwijderen</button>
-        <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#deleteBehandelRelatieModal">Behandelrelatie stopzetten</button>
-    </div>
+
+<body onload="toonPatienten()">
+
+<header>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="navbar" id="navbarSupportedContent">
+            <a class="nav-link" href="/html/patientlijst.html">Patiënten</a>
+            <a class="nav-link nav-logout" href="javascript:void(0);" onclick="logout()"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </nav>
+</header>
+
+<div class="container mt-3">
+    <h1>Patiënten</h1>
+    <div id="lijst_alert"></div>
+    <ul id="patientenLijst" class="list-group"></ul>
 </div>
-<div id="patient_details_alert" class="row"></div>
-<div class="patient-details row" th:insert="~{fragments/patient_tabs}">
-</div>
+
+<script>
+    function toonPatienten() {
+        $.getJSON("/patient/all", function (result) {
+            const patienten = Object.values(result)[0] || []     // Hasura: {"patient": [...]}
+            const lijst = document.getElementById("patientenLijst")
+
+            patienten.forEach(function (p) {
+                const id = p.persoon_id
+
+                // Maak eerst de regel aan, zodat de volgorde gelijk blijft
+                const li = document.createElement("a")
+                li.className = "list-group-item list-group-item-action"
+                li.href = "/html/patient.html?patientID=" + id
+                li.textContent = "Patiënt " + id
+                lijst.append(li)
+
+                // Haal daarna de naam op (zelfde aanroep als de patiëntpagina gebruikt)
+                $.getJSON("/patient/get/" + id, function (detail) {
+                    const persoon = detail.patient_by_pk && detail.patient_by_pk.public_persoon
+                    if (persoon) {
+                        li.textContent = (persoon.roepnaam || persoon.voornamen || "") + " " + (persoon.achternaam || "")
+                    }
+                })
+            })
+        }).fail(function () {
+            displayAlert("lijst_alert", "Patiënten konden niet worden geladen", "danger")
+        })
+    }
+</script>
 </body>
 </html>
