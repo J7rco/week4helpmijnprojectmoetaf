@@ -9,6 +9,16 @@ public final class DataExtractionParameterLists {
     public static final List<DataExtractionParameter> ZORGVERLENER_LIST = List.of(
             new DataExtractionParameter("specialisme")
     );
+    public static final List<DataExtractionParameter> CONTACT_LIST = List.of(
+            new DataExtractionParameter("datum_tijd", true),
+            new DataExtractionParameter("contact_type"),
+            new DataExtractionParameter("contact_vorm"),
+            new DataExtractionParameter("aanleiding_contact"),
+            new DataExtractionParameter("toelichting_reden_contact"),
+            new DataExtractionParameter("soep_verslag"),
+            new DataExtractionParameter("patient_persoon_id", true),
+            new DataExtractionParameter("zorgverlener_persoon_id", true)
+    );
 
     public static final List<DataExtractionParameter> BEHANDEL_COMBINATIE_LIST = List.of(
             new DataExtractionParameter("artsid", true),
