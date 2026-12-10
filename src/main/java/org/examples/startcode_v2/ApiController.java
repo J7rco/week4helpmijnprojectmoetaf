@@ -37,14 +37,23 @@ public abstract class ApiController {
             con.connect();
             code = con.getResponseCode();
 
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), "utf-8"))) {
-                StringBuilder response = new StringBuilder();
-                String responseLine = null;
-                while ((responseLine = br.readLine()) != null) {
-                    response.append(responseLine.trim());
+            // Bij een fout (4xx/5xx) staat de uitleg van Hasura in de error stream
+            InputStream stream = (code >= 400) ? con.getErrorStream() : con.getInputStream();
+            StringBuilder response = new StringBuilder();
+            if (stream != null) {
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String responseLine;
+                    while ((responseLine = br.readLine()) != null) {
+                        response.append(responseLine.trim());
+                    }
                 }
-                return new ResponseEntity<>(response.toString(), HttpStatusCode.valueOf(200));
             }
+
+            if (code >= 400) {
+                System.err.println("Hasura fout " + code + " op " + con.getURL() + ": " + response);
+                return new ResponseEntity<>(response.length() > 0 ? response.toString() : FAILEDREQUEST, HttpStatusCode.valueOf(code));
+            }
+            return new ResponseEntity<>(response.toString(), HttpStatusCode.valueOf(200));
         } catch (IOException e) {
             e.printStackTrace();
         }

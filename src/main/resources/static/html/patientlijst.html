@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Patiënten</title>
+
+    <!-- bootstrap + icons + jquery -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- eigen scripts en styles (met "/" vooraan) -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/patient.js"></script>
+    <script src="/js/patientformulier.js"></script>
+    <script src="/js/patientlijst.js"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/nav.css">
+    <link rel="stylesheet" href="/css/form.css">
+</head>
+
+<body onload="toonPatienten(); laadPatientFormulier('#nieuwePatientForm')">
+<header>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="navbar" id="navbarSupportedContent">
+            <a class="nav-link" href="/html/patientlijst.html">Patiënten</a>
+            <a class="nav-link nav-logout" href="javascript:void(0);" onclick="logout()"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </nav>
+</header>
+
+<div class="container mt-3">
+    <h1>Patiënten</h1>
+    <div id="lijst_alert"></div>
+
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nieuwePatientModal">
+            <i class="bi bi-plus-lg"></i> Voeg nieuwe patiënt toe
+        </button>
+    </div>
+
+    <ul id="patientenLijst" class="list-group"></ul>
+</div>
+
+
+<div class="modal fade" id="nieuwePatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nieuwe patiënt</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+            </div>
+            <div class="modal-body">
+                <div id="patient_new_alert"></div>
+                <form class="row g-3" id="nieuwePatientForm" onsubmit="nieuwePatientOpslaan(event)"></form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                <button type="submit" form="nieuwePatientForm" class="btn btn-primary">Opslaan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

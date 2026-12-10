@@ -121,7 +121,10 @@ function updatePatient(patient){
 
 function showPatientDetails(){
     const patientID = getPatientIDFromURL()
-    getPatientInfo(patientID).then(patient => getPatientDiagnoses(patientID)).then(getMetingenForPatient(patientID)).then(createMetingGraphs(patientID)).then(function(){
+    getPatientInfo(patientID).then(function(){
+        if (typeof getPatientDiagnoses === "function") { getPatientDiagnoses(patientID) }
+        if (typeof getMetingenForPatient === "function") { getMetingenForPatient(patientID) }
+        if (typeof createMetingGraphs === "function") { createMetingGraphs(patientID) }
         sessionStorage.setItem("selectedPatientID", patientID)
     })
 }
@@ -166,7 +169,7 @@ function fillPatientDetailsFields(patientData){
     }
 }
 function getPatientInfo(patientID){
-    return $.getJSON("patient/get/" + patientID, {}, function(result){
+    return $.getJSON("/patient/get/" + patientID, {}, function(result){
         fillPatientDetailsFields(result.patient_by_pk);
         return result.patient_by_pk;
     })

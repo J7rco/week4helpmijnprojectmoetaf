@@ -33,30 +33,36 @@ public class PatientController extends ApiController {
     public ResponseEntity<String> getPatientById(@PathVariable String id){
         return sendGetRequest(REQUESTMAPPING + "/get/" + id, true);
     }
+    @SuppressWarnings("unchecked")
     @PostMapping(value = "/insert")
-    public ResponseEntity<String> insertPatient(@RequestBody Map<String, Object> patient) throws JsonProcessingException {
-        int insertedPersoonId = persoonController.forwardToInsertPersoon(patient);
+    public ResponseEntity<String> insertPatient(@RequestBody Map<String, Object> body) {
+        Map<String, Object> persoon = (Map<String, Object>) body.get("persoon");
+        Map<String, Object> patient = (Map<String, Object>) body.get("patient");
+        if (persoon == null || patient == null) {
+            return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
+        }
 
-        JSONObject obj = controllerService.extractDataFromMap(patient, DataExtractionParameterLists.PATIENT_LIST);
-        obj.put("persoonid", insertedPersoonId);
+        // persoon_id niet meesturen: die maakt de database zelf aan
+        JSONObject persoonObj = new JSONObject(persoon);
+        persoonObj.put("systeemrol", "pat");   // een nieuwe patiënt is altijd systeemrol 'pat'
+
+        JSONObject persoonData = new JSONObject();
+        persoonData.put("data", persoonObj);
+
+        JSONObject patientObj = new JSONObject(patient);
+        patientObj.put("public_persoon", persoonData);
+
         JSONObject superObj = new JSONObject();
-        superObj.put("patient", obj);
-        String jsonInputString = superObj.toString();
+        superObj.put("patient", patientObj);
 
-        return sendPostRequest(REQUESTMAPPING + "/insert", jsonInputString, true);
+        return sendPostRequest(REQUESTMAPPING + "/insert", superObj.toString(), true);
     }
 
+    // patient.js stuurt al precies de variabelen die de Hasura-mutation UpdatePatient verwacht
+    // ({id, persoon, patient, woningen}), dus die sturen we ongewijzigd door
     @PostMapping(value = "/update")
-    public ResponseEntity<String> updatePatient(@RequestBody Map<String, Object> patient) throws JsonProcessingException {
-        JSONObject obj = controllerService.extractDataFromMap(patient, DataExtractionParameterLists.PATIENT_LIST);
-        JSONObject superObj = new JSONObject();
-        superObj.put("patient", obj);
-        superObj.put("patientID", patient.get("persoonid"));
-        String jsonInputString = superObj.toString();
-
-        if (Objects.equals(persoonController.updatePersoon(patient), FAILEDREQUEST)){
-            return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(500)); // if updating the persoon data fails, forward the info and stop processing
-        }
+    public ResponseEntity<String> updatePatient(@RequestBody String jsonInputString) {
+        // ruwe JSON doorsturen, zodat lege velden (null) ook echt leeggemaakt worden
         return sendPostRequest(REQUESTMAPPING + "/update", jsonInputString, true);
     }
 
