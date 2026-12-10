@@ -6,8 +6,8 @@ import java.util.List;
 public final class DataExtractionParameterLists {
     private DataExtractionParameterLists(){}
 
-    public static final List<DataExtractionParameter> ARTS_LIST = List.of(
-            new DataExtractionParameter("zorgverleneridentificatienummer")
+    public static final List<DataExtractionParameter> ZORGVERLENER_LIST = List.of(
+            new DataExtractionParameter("specialisme")
     );
 
     public static final List<DataExtractionParameter> BEHANDEL_COMBINATIE_LIST = List.of(
