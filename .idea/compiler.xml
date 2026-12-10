@@ -16,12 +16,14 @@
         </processorPath>
         <module name="2.2opdracht" />
         <module name="project2.2" />
+        <module name="fanta" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="2.2opdracht" options="-parameters" />
+      <module name="fanta" options="-parameters" />
       <module name="project2.2" options="-parameters" />
     </option>
   </component>
