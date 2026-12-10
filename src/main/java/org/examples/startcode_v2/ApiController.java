@@ -99,7 +99,9 @@ public abstract class ApiController {
             con.setRequestProperty("Content-Type", "application/json");
             con.setRequestProperty("Accept-Language", "nl");
             con.setRequestProperty("x-hasura-admin-secret", SECRET);
-            con.setDoOutput(true);
+            // GET-verzoeken mogen geen request body openen; dat kan HttpURLConnection
+            // anders stilzwijgend in een POST veranderen.
+            con.setDoOutput(requestType == RequestType.POST);
             return con;
         } catch (MalformedURLException | URISyntaxException e) {
             System.err.println("Error while constructing URL, relative URL: " + relativeURL + " cannot be used");

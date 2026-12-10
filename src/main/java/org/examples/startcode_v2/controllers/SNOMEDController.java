@@ -1,9 +1,6 @@
 package org.examples.startcode_v2.controllers;
 
-import org.examples.startcode_v2.services.ControllerService;
 import org.examples.startcode_v2.ApiController;
-import org.examples.startcode_v2.services.ControllerService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,17 +10,25 @@ import java.nio.charset.StandardCharsets;
 @RestController
 @RequestMapping(path="/snomed")
 public class SNOMEDController extends ApiController {
-    @Autowired
-    private ControllerService controllerService;
-
     private static final String SEARCH_URL_DESCRIPTIONS = "https://snowstorm.mi-x.nl/MAIN/concepts?activeFilter=true&term=";
     private static final String SEARCH_URL_CONCEPTS = "https://snowstorm.mi-x.nl/MAIN/concepts/";
-    private static final String ECL = "<< 64572001 |Disease (disorder)|";
+    // Klinische bevindingen, met aandoeningen uitgesloten.
+    // SNOMED heeft geen aparte hiërarchietak die uitsluitend symptomen bevat;
+    // deze filter beperkt de zoekresultaten tot niet-aandoening-bevindingen.
+    private static final String ECL = "<< 404684003 |Clinical finding (finding)| MINUS << 64572001 |Disease (disorder)|";
+
+    @GetMapping("/symptoms")
+    public ResponseEntity<String> searchSymptoms(@RequestParam("search") String searchString) {
+        String encodedSearch = URLEncoder.encode(searchString.trim(), StandardCharsets.UTF_8);
+        String url = SEARCH_URL_DESCRIPTIONS + encodedSearch
+                + "&language=nl&active=true&conceptActive=true&limit=20&ecl="
+                + URLEncoder.encode(ECL, StandardCharsets.UTF_8);
+        return sendGetRequest(url, false);
+    }
 
     @GetMapping("/searchDescription/{searchString}")
-    public ResponseEntity<String> searchByDescription(@PathVariable("searchString") String searchString){
-        String urlString = controllerService.stringToURL(searchString);
-        return sendGetRequest(SEARCH_URL_DESCRIPTIONS + urlString + "&language=nl&active=true&conceptActive=true&ecl=" + URLEncoder.encode(ECL, StandardCharsets.UTF_8), false); // The ECL constraint makes sure only disorders are returned. Change this if, for example, medication is needed.
+    public ResponseEntity<String> searchByDescription(@PathVariable("searchString") String searchString) {
+        return searchSymptoms(searchString);
     }
 
     @GetMapping("/searchConcept/{concept}")
