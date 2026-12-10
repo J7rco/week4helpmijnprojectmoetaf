@@ -1,5 +1,9 @@
 package org.examples.startcode_v2.controllers;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import org.examples.startcode_v2.ApiController;
 import org.examples.startcode_v2.services.ControllerService;
 import org.json.JSONObject;
@@ -46,5 +50,11 @@ public class PersoonController extends ApiController {
     @DeleteMapping(path = "/delete/{id}")
     public ResponseEntity<String> deletePersoon(@PathVariable String id){
         return sendDeleteRequest(REQUESTMAPPING + "/delete/" + id, true);
+    }
+    public int forwardToInsertPersoon(Map<String, Object> persoon) throws JsonProcessingException {
+        String resultInsertPersoon = this.insertPersoon(persoon).getBody();
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode node = mapper.readTree(resultInsertPersoon);
+        return Integer.parseInt(((ArrayNode) node.get("insert_persoon").get("returning")).get(0).get("persoonid").asText());
     }
 }
