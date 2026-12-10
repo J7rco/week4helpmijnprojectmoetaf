@@ -70,4 +70,5 @@ public class ControllerService {
     public ResponseEntity<Boolean> get500ResponseBool(Boolean message){
         return new ResponseEntity<>(message, HttpStatusCode.valueOf(500));
     }
+
 }
