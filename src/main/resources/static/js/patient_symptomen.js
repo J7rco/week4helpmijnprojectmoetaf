@@ -11,13 +11,19 @@ function loadPatientSymptoms() {
     }
 
     $.getJSON("/patient/" + encodeURIComponent(patientID) + "/symptoms")
-        .done(function (symptoms) {
+        .done(function (response) {
             const list = document.getElementById("patientSymptoms");
             list.replaceChildren();
 
+            const symptoms = response.data && response.data.symptoom;
+            if (!Array.isArray(symptoms)) {
+                displayAlert("symptom_alert", "De API gaf geen symptomen terug.", "danger");
+                return;
+            }
+
             symptoms.forEach(function (symptom) {
                 const item = document.createElement("li");
-                item.textContent = symptom.term + " (SNOMED: " + symptom.snomedCode + ")";
+                item.textContent = symptom.naam;
                 list.appendChild(item);
             });
         })
