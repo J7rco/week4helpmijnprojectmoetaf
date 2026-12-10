@@ -13,12 +13,21 @@ function toonPatienten() {
             li.textContent = "Patiënt " + id
             lijst.append(li)
 
-            // Haalt naam op
+            // Haalt naam, geboortedatum en geslacht op
             $.getJSON("/patient/get/" + id, function (detail) {
-                const persoon = detail.patient_by_pk && detail.patient_by_pk.public_persoon
-                if (persoon) {
-                    li.textContent = ( persoon.voornamen || "" ||persoon.roepnaam ) + " " + (persoon.voorvoegsels || "")+ " " + (persoon.achternaam || "")
-                }
+                const patient = detail.patient_by_pk                // tabel patient: geboortedatum, iq
+                const persoon = patient && patient.public_persoon   // tabel persoon: naam, geslacht
+                if (!persoon) return
+
+                const naam = [persoon.voornamen || persoon.roepnaam, persoon.voorvoegsels, persoon.achternaam]
+                    .filter(Boolean)
+                    .join(" ")
+
+                const geboortedatum = patient.geboortedatum
+                    ? new Date(patient.geboortedatum).toLocaleDateString("nl-NL")
+                    : ""
+
+                li.textContent = naam + " · " + geboortedatum + " · " + (persoon.geslacht || "")
             })
         })
     }).fail(function () {
