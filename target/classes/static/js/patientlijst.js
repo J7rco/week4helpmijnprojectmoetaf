@@ -7,12 +7,24 @@ function toonPatienten() {
             const id = p.persoon_id
 
             // maakt lijst aan zodat dat op de webpagina gemaakt kan worden
-            const li = document.createElement("a")
-            li.className = "list-group-item list-group-item-action"
-            li.href = "/html/patient.html?patientID=" + id
-            li.textContent = "Patiënt " + id
-            lijst.append(li)
+            const li = document.createElement("li")
+            li.className = "list-group-item d-flex justify-content-between align-items-center"
 
+            const link = document.createElement("a")
+            link.className = "text-decoration-none"
+            link.href = "/html/patient.html?patientID=" + encodeURIComponent(id)
+            link.textContent = "Patient " + id
+
+            const verwijderKnop = document.createElement("button")
+            verwijderKnop.type = "button"
+            verwijderKnop.className = "btn btn-danger btn-sm"
+            verwijderKnop.textContent = "Verwijderen"
+            verwijderKnop.addEventListener("click", function () {
+                verwijderPatient(id)
+            })
+
+            li.append(link, verwijderKnop)
+            lijst.append(li)
             // Haalt naam, geboortedatum en geslacht op
             $.getJSON("/patient/get/" + id, function (detail) {
                 const patient = detail.patient_by_pk                // tabel patient: geboortedatum, iq
@@ -27,7 +39,7 @@ function toonPatienten() {
                     ? new Date(patient.geboortedatum).toLocaleDateString("nl-NL")
                     : ""
 
-                li.textContent = naam + " · " + geboortedatum + " · " + (persoon.geslacht || "")
+                link.textContent = naam + " · " + geboortedatum + " · " + (persoon.geslacht || "")
             })
         })
     }).fail(function () {
@@ -37,6 +49,20 @@ function toonPatienten() {
 
 
 // Gebruikt getBasicPatientObjFromForm() uit patient.js en splitst in persoon + patient
+function verwijderPatient(id) {
+    if (!confirm("Weet je zeker dat je deze patient wilt verwijderen?")) return
+
+    $.ajax({
+        url: "/patient/delete/" + encodeURIComponent(id),
+        type: "DELETE"
+    }).done(function () {
+        document.getElementById("patientenLijst").innerHTML = ""
+        toonPatienten()
+        displayAlert("lijst_alert", "Patient verwijderd.", "success")
+    }).fail(function () {
+        displayAlert("lijst_alert", "Patient kon niet worden verwijderd.", "danger")
+    })
+}
 function leesNieuwePatientFormulier() {
     const f = getBasicPatientObjFromForm()
     return {

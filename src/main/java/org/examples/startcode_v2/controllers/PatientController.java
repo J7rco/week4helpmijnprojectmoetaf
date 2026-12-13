@@ -68,8 +68,12 @@ public class PatientController extends ApiController {
 
     @DeleteMapping(value = "/delete/{id}")
     public ResponseEntity<String> deletePatient(@PathVariable String id){
-        JSONObject request = new JSONObject();
-        request.put("id", id);
-        return sendPostRequest("/patientverwijderen", request.toString(), true);
+        final int patientId;
+        try {
+            patientId = Integer.parseInt(id);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body("Patient-ID moet een integer zijn");
+        }
+        return sendDeleteRequest("/patientverwijderen?id=" + patientId, true);
     }
 }
