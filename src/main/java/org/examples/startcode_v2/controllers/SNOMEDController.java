@@ -12,9 +12,6 @@ import java.nio.charset.StandardCharsets;
 public class SNOMEDController extends ApiController {
     private static final String SEARCH_URL_DESCRIPTIONS = "https://snowstorm.mi-x.nl/MAIN/concepts?activeFilter=true&term=";
     private static final String SEARCH_URL_CONCEPTS = "https://snowstorm.mi-x.nl/MAIN/concepts/";
-    // Klinische bevindingen, met aandoeningen uitgesloten.
-    // SNOMED heeft geen aparte hiërarchietak die uitsluitend symptomen bevat;
-    // deze filter beperkt de zoekresultaten tot niet-aandoening-bevindingen.
     private static final String ECL = "<< 404684003 |Clinical finding (finding)| MINUS << 64572001 |Disease (disorder)|";
 
     @GetMapping("/symptoms")

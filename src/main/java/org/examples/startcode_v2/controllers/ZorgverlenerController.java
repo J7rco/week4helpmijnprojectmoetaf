@@ -61,14 +61,12 @@ public class ZorgverlenerController extends ApiController {
      */
     @PostMapping(value = "/insert")
     public ResponseEntity<String> insertZorgverlener(@RequestBody Map<String, Object> zorgverlener) throws JsonProcessingException {
-        // Stap 1: eerst de persoon opslaan, dat geeft het nieuwe id terug
+
         int insertedPersoonId = persoonController.forwardToInsertPersoon(zorgverlener);
 
-        // Stap 2: alleen de zorgverlenervelden eruit halen (staan in ZORGVERLENER_LIST) en het id erbij zetten
         JSONObject obj = controllerService.extractDataFromMap(zorgverlener, DataExtractionParameterLists.ZORGVERLENER_LIST);
         obj.put(ID_KOLOM, insertedPersoonId);
 
-        // Stap 3: inpakken als {"zorgverlener": {...}}, want in Hasura heet de variabele $zorgverlener
         JSONObject superObj = new JSONObject();
         superObj.put("zorgverlener", obj);
 
@@ -80,18 +78,16 @@ public class ZorgverlenerController extends ApiController {
     public ResponseEntity<String> updateZorgverlener(@RequestBody Map<String, Object> zorgverlener) {
         Object id = haalId(zorgverlener);
         if (id == null) {
-            return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400)); // zonder id weten we niet wie we moeten wijzigen
+            return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
         }
 
-        // Stap 1: persoongegevens bijwerken. PersoonController verwacht het id onder "persoonid".
         Map<String, Object> persoon = new HashMap<>(zorgverlener);
         persoon.put("persoonid", id);
         ResponseEntity<String> persoonResultaat = persoonController.updatePersoon(persoon);
         if (!persoonResultaat.getStatusCode().is2xxSuccessful()) {
-            return controllerService.get500Response(FAILEDREQUEST); // persoon lukte niet -> stoppen
+            return controllerService.get500Response(FAILEDREQUEST);
         }
 
-        // Stap 2: zorgverlenergegevens bijwerken
         JSONObject superObj = new JSONObject();
         superObj.put("id", id);
         superObj.put("zorgverlener", controllerService.extractDataFromMap(zorgverlener, DataExtractionParameterLists.ZORGVERLENER_LIST));
@@ -99,17 +95,14 @@ public class ZorgverlenerController extends ApiController {
         return sendPostRequest(REQUESTMAPPING + "/update", superObj.toString(), true);
     }
 
-    // ---------- Verwijderen (DELETE) ----------
 
-    /** Verwijdert de rij in de tabel zorgverlener. De persoon zelf blijft bestaan (net als bij patient). */
+
+
     @DeleteMapping(value = "/delete/{id}")
     public ResponseEntity<String> deleteZorgverlener(@PathVariable String id) {
         return sendDeleteRequest(REQUESTMAPPING + "/delete/" + id, true);
     }
 
-    // ---------- Hulpmethode ----------
-
-    /** Zoekt het id in de body; de frontend gebruikt niet overal dezelfde naam. */
     private Object haalId(Map<String, Object> body) {
         for (String sleutel : new String[]{ID_KOLOM, "persoonid"}) {
             if (body.get(sleutel) != null) {

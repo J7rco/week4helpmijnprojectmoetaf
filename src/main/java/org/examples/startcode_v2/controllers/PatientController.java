@@ -42,9 +42,9 @@ public class PatientController extends ApiController {
             return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
         }
 
-        // persoon_id niet meesturen: die maakt de database zelf aan
+
         JSONObject persoonObj = new JSONObject(persoon);
-        persoonObj.put("systeemrol", "pat");   // een nieuwe patiënt is altijd systeemrol 'pat'
+        persoonObj.put("systeemrol", "pat");
 
         JSONObject persoonData = new JSONObject();
         persoonData.put("data", persoonObj);
@@ -58,11 +58,9 @@ public class PatientController extends ApiController {
         return sendPostRequest(REQUESTMAPPING + "/insert", superObj.toString(), true);
     }
 
-    // patient.js stuurt al precies de variabelen die de Hasura-mutation UpdatePatient verwacht
-    // ({id, persoon, patient, woningen}), dus die sturen we ongewijzigd door
+
     @PostMapping(value = "/update")
     public ResponseEntity<String> updatePatient(@RequestBody String jsonInputString) {
-        // ruwe JSON doorsturen, zodat lege velden (null) ook echt leeggemaakt worden
         return sendPostRequest(REQUESTMAPPING + "/update", jsonInputString, true);
     }
 
