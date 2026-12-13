@@ -68,6 +68,8 @@ public class PatientController extends ApiController {
 
     @DeleteMapping(value = "/delete/{id}")
     public ResponseEntity<String> deletePatient(@PathVariable String id){
-        return sendDeleteRequest(REQUESTMAPPING + "/delete/" + id, true);
+        JSONObject request = new JSONObject();
+        request.put("id", id);
+        return sendPostRequest("/patientverwijderen", request.toString(), true);
     }
 }
