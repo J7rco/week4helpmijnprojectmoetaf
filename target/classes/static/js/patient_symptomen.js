@@ -23,7 +23,21 @@ function loadPatientSymptoms() {
 
             symptoms.forEach(function (symptom) {
                 const item = document.createElement("li");
-                item.textContent = symptom.naam;
+                item.className = "list-group-item d-flex justify-content-between align-items-center gap-3";
+
+                const name = document.createElement("span");
+                name.textContent = symptom.naam;
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "btn btn-sm btn-outline-danger";
+                deleteButton.textContent = "Verwijderen";
+                deleteButton.setAttribute("aria-label", "Verwijder symptoom " + symptom.naam);
+                deleteButton.addEventListener("click", function () {
+                    deleteSymptomFromPatient(symptom, deleteButton);
+                });
+
+                item.append(name, deleteButton);
                 list.appendChild(item);
             });
         })
@@ -32,23 +46,79 @@ function loadPatientSymptoms() {
         });
 }
 
+function deleteSymptomFromPatient(symptom, button) {
+    const patientID = getPatientID();
+    button.disabled = true;
+
+    $.ajax("/patient/" + encodeURIComponent(patientID) + "/symptoms/"
+        + encodeURIComponent(symptom.symptoom_id), {
+        type: "DELETE"
+    })
+        .done(function () {
+            loadPatientSymptoms();
+            displayAlert("symptom_alert", "Symptoom verwijderd.", "success");
+        })
+        .fail(function (xhr) {
+            button.disabled = false;
+            const alert = document.createElement("div");
+            alert.className = "alert alert-danger alert-dismissible";
+            alert.setAttribute("role", "alert");
+
+            const message = document.createElement("div");
+            message.textContent = xhr.responseText || "Het symptoom kon niet worden verwijderd.";
+            alert.appendChild(message);
+
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Sluiten");
+            alert.appendChild(close);
+            document.getElementById("symptom_alert").appendChild(alert);
+        });
+}
+
 function addSymptomToPatient(symptom) {
     const patientID = getPatientID();
+    const beloop = document.getElementById("symptomCourse").value.trim();
+    const ernst = document.getElementById("symptomSeverity").value.trim();
+
+    if (!beloop || !ernst) {
+        displayAlert("symptom_alert", "Vul het beloop en de ernst van het symptoom in.", "warning");
+        return;
+    }
 
     $.ajax("/patient/" + encodeURIComponent(patientID) + "/symptoms", {
         type: "POST",
         contentType: "application/json",
         data: JSON.stringify({
             snomedCode: symptom.code,
-            term: symptom.term
+            term: symptom.term,
+            beloop: beloop,
+            ernst: ernst,
+            toelichting: document.getElementById("symptomExplanation").value.trim()
         })
     })
         .done(function () {
             loadPatientSymptoms();
             displayAlert("symptom_alert", "Symptoom toegevoegd.", "success");
         })
-        .fail(function () {
-            displayAlert("symptom_alert", "Het symptoom kon niet worden toegevoegd.", "danger");
+        .fail(function (xhr) {
+            const alert = document.createElement("div");
+            alert.className = "alert alert-danger alert-dismissible";
+            alert.setAttribute("role", "alert");
+
+            const message = document.createElement("div");
+            message.textContent = xhr.responseText || "Het symptoom kon niet worden toegevoegd.";
+            alert.appendChild(message);
+
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Sluiten");
+            alert.appendChild(close);
+            document.getElementById("symptom_alert").appendChild(alert);
         });
 }
 
