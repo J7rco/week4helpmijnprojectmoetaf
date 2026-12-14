@@ -5,7 +5,15 @@
 
 <div class="col-md-6">
     <label for="inputDiagnosenaam" class="form-label">Diagnosenaam</label>
-    <input type="text" id="inputDiagnosenaam" class="form-control" placeholder="Bijv. Depressieve stoornis of Autismespectrumstoornis" required>
+    <input type="text" id="inputDiagnosenaam" class="form-control mb-2" required>
+    <label for="snomedDiagnoseSearch" class="form-label">Zoek in de SNOMED-lijst</label>
+    <div class="input-group mb-2">
+        <input id="snomedDiagnoseSearch" type="search" class="form-control" placeholder="Typ een diagnose">
+        <button type="button" class="btn" onclick="searchSnomedDiagnose()">
+            <i class="bi bi-search"></i> Zoeken
+        </button>
+    </div>
+    <ul id="snomedDiagnoseResults" class="list-group"></ul>
 </div>
 
 <div class="col-md-6">
@@ -16,21 +24,32 @@
 <div class="col-md-6">
     <label for="inputDiagnosestatus" class="form-label">Diagnosestatus</label>
     <select id="inputDiagnosestatus" class="form-select">
-        <option value="" selected disabled hidden>Selecteer status</option>
-        <option value="Voorlopig">Voorlopig</option>
-        <option value="Definitief">Definitief</option>
-        <option value="Ingetrokken">Ingetrokken</option>
+        <option value="" selected disabled hidden>Kies status</option>
+        <option value="Voorlopige diagnose">Voorlopige diagnose</option>
+        <option value="Bevestigde diagnose">Bevestigde diagnose</option>
+        <option value="Differentiële diagnose">Differentiële diagnose</option>
     </select>
 </div>
 
 <div class="col-md-6">
     <label for="inputAandoeningOfGesteldheid" class="form-label">Aandoening of gesteldheid</label>
-    <input type="text" id="inputAandoeningOfGesteldheid" class="form-control" placeholder="Bijv. Aandoening">
+    <select id="inputAandoeningOfGesteldheid" class="form-select">
+        <option value="" selected disabled hidden>Selecteer aandoening of gesteldheid</option>
+        <option value="Aandoening">Aandoening</option>
+        <option value="Gesteldheid">Gesteldheid</option>
+    </select>
 </div>
 
 <div class="col-md-6">
     <label for="inputWijzeVanVaststellen" class="form-label">Wijze van vaststellen</label>
-    <input type="text" id="inputWijzeVanVaststellen" class="form-control" placeholder="Bijv. Psychiatrisch onderzoek">
+    <select id="inputWijzeVanVaststellen" class="form-select">
+        <option value="" selected disabled hidden>Vastgesteld op basis van...</option>
+        <option value="anamnese en klinisch beeld">Anamnese en klinisch beeld</option>
+        <option value="het klinisch beeld en aanvullend onderzoek">Het klinisch beeld en aanvullend onderzoek</option>
+        <option value="het klinisch beeld">Het klinisch beeld</option>
+        <option value="alléén een verrichting">Alléén een verrichting</option>
+        <option value="Overgenomen uit betrouwbare rapportage">Overgenomen uit betrouwbare rapportage</option>
+    </select>
 </div>
 
 <div class="col-md-6">
