@@ -37,7 +37,19 @@ public class Patient_symptomenController extends ApiController {
                 .put("query", query)
                 .put("variables", new JSONObject().put("id", patientId))
                 .toString();
-        return sendPostRequest(graphqlUrl, requestBody, false);
+        ResponseEntity<String> response = sendPostRequest(graphqlUrl, requestBody, false);
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            return response;
+        }
+        try {
+            JSONObject result = new JSONObject(response.getBody() == null ? "{}" : response.getBody());
+            if (result.has("errors")) {
+                return ResponseEntity.internalServerError().body(result.getJSONArray("errors").toString());
+            }
+        } catch (RuntimeException e) {
+            return ResponseEntity.internalServerError().body("Ongeldig antwoord bij het ophalen van symptomen");
+        }
+        return response;
     }
 
     @PostMapping("/{id}/symptoms")

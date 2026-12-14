@@ -41,8 +41,22 @@ function loadPatientSymptoms() {
                 list.appendChild(item);
             });
         })
-        .fail(function () {
-            displayAlert("symptom_alert", "Symptomen konden niet worden geladen.", "danger");
+        .fail(function (xhr) {
+            const alert = document.createElement("div");
+            alert.className = "alert alert-danger alert-dismissible";
+            alert.setAttribute("role", "alert");
+
+            const message = document.createElement("div");
+            message.textContent = xhr.responseText || "Symptomen konden niet worden geladen.";
+            alert.appendChild(message);
+
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Sluiten");
+            alert.appendChild(close);
+            document.getElementById("symptom_alert").appendChild(alert);
         });
 }
 
