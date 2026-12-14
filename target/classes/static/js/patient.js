@@ -133,13 +133,14 @@ function updatePatient(patient){
 
 function showPatientDetails(){
     const patientID = getPatientIDFromURL()
-    getPatientInfo(patientID).then(function(){
-        if (typeof getPatientDiagnoses === "function") { getPatientDiagnoses(patientID) }
-        if (typeof getMetingenForPatient === "function") { getMetingenForPatient(patientID) }
-        if (typeof createMetingGraphs === "function") { createMetingGraphs(patientID) }
-        sessionStorage.setItem("selectedPatientID", patientID)
-    })
+    if (!patientID) return
+    sessionStorage.setItem("selectedPatientID", patientID)
+    if (typeof toonDiagnosesVanPatient === "function") {
+        toonDiagnosesVanPatient(patientID)
+    }
+    getPatientInfo(patientID)
 }
+
 
 function fillPatientDetailsFields(patientData){
     try {
@@ -208,6 +209,15 @@ function loadPatientDetails(){
     $.getJSON("/patient/get/" + patientID, {}, function(result){
         fillPatientDetailsFields(result.patient[0])
     })
+}
+
+function openNieuweDiagnose() {
+    const patientID = getPatientIDFromURL();
+    if (!patientID) {
+        displayAlert("patient_update_alert", "Geen patiëntnummer gevonden.", "danger");
+        return;
+    }
+    window.location.href = "/html/diagnose.html?patientID=" + encodeURIComponent(patientID);
 }
 
 function  changeResult(){

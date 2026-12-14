@@ -1,0 +1,57 @@
+<div class="col-md-12 form-filler">
+    <input type="number" id="inputDiagnoseID">
+    <input type="number" id="inputDiagnosePatientID">
+</div>
+
+<div class="col-md-6">
+    <label for="inputDiagnosenaam" class="form-label">Diagnosenaam</label>
+    <input type="text" id="inputDiagnosenaam" class="form-control" placeholder="Bijv. Depressieve stoornis of Autismespectrumstoornis" required>
+</div>
+
+<div class="col-md-6">
+    <label for="inputDiagnosedatum" class="form-label">Diagnosedatum</label>
+    <input type="date" id="inputDiagnosedatum" class="form-control" required>
+</div>
+
+<div class="col-md-6">
+    <label for="inputDiagnosestatus" class="form-label">Diagnosestatus</label>
+    <select id="inputDiagnosestatus" class="form-select">
+        <option value="" selected disabled hidden>Selecteer status</option>
+        <option value="Voorlopig">Voorlopig</option>
+        <option value="Definitief">Definitief</option>
+        <option value="Ingetrokken">Ingetrokken</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="inputAandoeningOfGesteldheid" class="form-label">Aandoening of gesteldheid</label>
+    <input type="text" id="inputAandoeningOfGesteldheid" class="form-control" placeholder="Bijv. Aandoening">
+</div>
+
+<div class="col-md-6">
+    <label for="inputWijzeVanVaststellen" class="form-label">Wijze van vaststellen</label>
+    <input type="text" id="inputWijzeVanVaststellen" class="form-control" placeholder="Bijv. Psychiatrisch onderzoek">
+</div>
+
+<div class="col-md-6">
+    <label for="inputNadereSpecificatie" class="form-label">Nadere specificatie diagnosenaam</label>
+    <input type="text" id="inputNadereSpecificatie" class="form-control">
+</div>
+
+<div class="col-md-6">
+    <label for="inputIsComplicatie" class="form-label">Is complicatie</label>
+    <select id="inputIsComplicatie" class="form-select">
+        <option value="false" selected>Nee</option>
+        <option value="true">Ja</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="inputZorgverlenerID" class="form-label">Zorgverlener ID</label>
+    <input type="number" id="inputZorgverlenerID" class="form-control" placeholder="Optioneel zorgverlener persoon_id">
+</div>
+
+<div class="col-md-12">
+    <label for="inputDiagnoseToelichting" class="form-label">Toelichting</label>
+    <textarea id="inputDiagnoseToelichting" class="form-control" rows="3"></textarea>
+</div>

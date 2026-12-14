@@ -14,9 +14,10 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.38/lombok-1.18.38.jar" />
         </processorPath>
+        <module name="fanta" />
+        <module name="startcode_v2" />
         <module name="2.2opdracht" />
         <module name="project2.2" />
-        <module name="fanta" />
       </profile>
     </annotationProcessing>
   </component>
@@ -25,6 +26,7 @@
       <module name="2.2opdracht" options="-parameters" />
       <module name="fanta" options="-parameters" />
       <module name="project2.2" options="-parameters" />
+      <module name="startcode_v2" options="-parameters" />
     </option>
   </component>
 </project>

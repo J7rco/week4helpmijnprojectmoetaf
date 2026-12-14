@@ -41,7 +41,7 @@ const CODELIJSTEN = {
     }
 }
 
-// Vult één <select> met een lege keuze + de opties uit de codelijst
+
 function vulSelect(select, opties) {
     select.innerHTML = ""
     select.add(new Option(select.dataset.placeholder || "Maak een keuze", ""))
@@ -53,7 +53,6 @@ function vulSelect(select, opties) {
     }
 }
 
-// Laadt patientformulier.html in een <form> en roept daarna callback aan
 function laadPatientFormulier(formSelector, callback) {
     $(formSelector).load("/html/patientformulier.html", function (response, status) {
         if (status === "error") {

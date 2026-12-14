@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagnose</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/diagnose.js"></script>
+
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/nav.css">
+    <link rel="stylesheet" href="/css/form.css">
+</head>
+<body onload="initDiagnosePagina()">
+<header>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="navbar" id="navbarSupportedContent">
+            <a class="nav-link" href="/html/patientlijst.html">Patiënten</a>
+            <a class="nav-link nav-logout" href="javascript:void(0);" onclick="logout()" aria-label="Uitloggen">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<main class="container mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 id="diagnosePaginaTitel">Diagnose</h1>
+        <button type="button" class="btn" onclick="terugNaarPatient()">Terug naar patiënt</button>
+    </div>
+
+    <div id="diagnose_alert" class="mb-3"></div>
+
+    <div class="mb-3 d-flex gap-2">
+        <button type="button" id="btnOpslaanDiagnose" class="btn btn-primary" onclick="opslaanDiagnose()">
+            Diagnose opslaan
+        </button>
+        <button type="button" id="btnVerwijderDiagnose" class="btn btn-danger d-none" onclick="verwijderDiagnose()">
+            Diagnose verwijderen
+        </button>
+    </div>
+
+    <form class="row g-3" id="diagnose-details-form"></form>
+</main>
+</body>
+</html>

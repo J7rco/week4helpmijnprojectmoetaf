@@ -27,11 +27,15 @@ public final class DataExtractionParameterLists {
 
     public static final List<DataExtractionParameter> DIAGNOSE_LIST = List.of(
             new DataExtractionParameter("diagnosenaam", true),
-            new DataExtractionParameter("diagnosestatus", true),
             new DataExtractionParameter("diagnosedatum", true),
+            new DataExtractionParameter("diagnosestatus", true),
+            new DataExtractionParameter("aandoening_of_gesteldheid"),
+            new DataExtractionParameter("is_complicatie"),
+            new DataExtractionParameter("nadere_specificatie_diagnosenaam"),
+            new DataExtractionParameter("wijze_van_vaststellen"),
             new DataExtractionParameter("toelichting"),
-            new DataExtractionParameter("patientid", true),
-            new DataExtractionParameter("artsid", true)
+            new DataExtractionParameter("patient_id", true),
+            new DataExtractionParameter("zorgverlener_id", true)
     );
 
     public static final List<DataExtractionParameter> LOGIN_LIST_SHORT = List.of(
