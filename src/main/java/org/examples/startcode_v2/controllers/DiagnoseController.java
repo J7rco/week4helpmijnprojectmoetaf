@@ -3,8 +3,10 @@ package org.examples.startcode_v2.controllers;
 import org.examples.startcode_v2.ApiController;
 import org.examples.startcode_v2.DataExtractionParameterLists;
 import org.examples.startcode_v2.services.ControllerService;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,14 +23,67 @@ public class DiagnoseController extends ApiController {
     @Autowired
     private ControllerService controllerService;
 
+    @Value("${hasura-graphqlURL}")
+    private String graphqlUrl;
+
+    // Alle velden van een diagnose die we ophalen (één keer opgeschreven, twee keer gebruikt)
+    private static final String DIAGNOSE_VELDEN = "diagnose_id patient_id zorgverlener_id diagnosenaam diagnosedatum "
+            + "diagnosestatus aandoening_of_gesteldheid is_complicatie nadere_specificatie_diagnosenaam "
+            + "wijze_van_vaststellen toelichting";
+
+    // Alle diagnoses van één patiënt. Antwoord: {"diagnose": [ ... ]}
     @GetMapping(value = "/all/{patientId}")
     public ResponseEntity<String> getDiagnosesByPatientId(@PathVariable String patientId) {
-        return sendGetRequest(REQUESTMAPPING + "/all/" + patientId, true);
+        final int id;
+        try {
+            id = Integer.parseInt(patientId);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body("Patient-ID moet een integer zijn");
+        }
+        String query = "query DiagnosesVanPatient($id: Int!) { "
+                + "diagnose(where: {patient_id: {_eq: $id}}, order_by: {diagnosedatum: desc}) { "
+                + DIAGNOSE_VELDEN + " } }";
+        return stuurGraphql(query, new JSONObject().put("id", id));
     }
 
+    // Eén diagnose. Antwoord: {"diagnose_by_pk": { ... }}
     @GetMapping(value = "/get/{diagnoseId}")
     public ResponseEntity<String> getDiagnoseById(@PathVariable String diagnoseId) {
-        return sendGetRequest(REQUESTMAPPING + "/get/" + diagnoseId, true);
+        final int id;
+        try {
+            id = Integer.parseInt(diagnoseId);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body("Diagnose-ID moet een integer zijn");
+        }
+        String query = "query DiagnoseOphalen($id: Int!) { "
+                + "diagnose_by_pk(diagnose_id: $id) { " + DIAGNOSE_VELDEN + " } }";
+        return stuurGraphql(query, new JSONObject().put("id", id));
+    }
+
+
+    private ResponseEntity<String> stuurGraphql(String query, JSONObject variabelen) {
+        String requestBody = new JSONObject()
+                .put("query", query)
+                .put("variables", variabelen)
+                .toString();
+        ResponseEntity<String> antwoord = sendPostRequest(graphqlUrl, requestBody, false);
+
+        String body = antwoord.getBody();
+        if (!antwoord.getStatusCode().is2xxSuccessful() || body == null || body.equals(FAILEDREQUEST)) {
+            return antwoord;
+        }
+        try {
+            JSONObject json = new JSONObject(body);
+            // Let op: GraphQL geeft bij een fout tóch status 200, met "errors" in het antwoord
+            if (json.has("errors")) {
+                System.err.println("GraphQL fout bij diagnose: " + json.get("errors"));
+                return ResponseEntity.status(500).body(json.get("errors").toString());
+            }
+            return ResponseEntity.ok(json.getJSONObject("data").toString());
+        } catch (JSONException e) {
+            System.err.println("Onverwacht antwoord van Hasura: " + body);
+            return ResponseEntity.status(500).body(body);
+        }
     }
 
     @PostMapping(value = "/insert")
