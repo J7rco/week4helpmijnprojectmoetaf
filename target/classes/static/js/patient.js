@@ -107,15 +107,8 @@ function updatePatient(patient){
         patient: {
             geboortedatum: patient.geboortedatum,
             iq: patient.iq
-        },
-        woningen: patient.woningdatum ? [{
-            persoon_id: patient.persoonid,
-            datum: patient.woningdatum,
-            woningtype: patient.woningtype,
-            woonomstandigheid: patient.woningomstandigheid,
-            woningaanpassing: patient.woningaanpassing,
-            toelichting: patient.woningtoelichting
-        }] : []
+        }
+        // Woonsituaties worden apart opgeslagen (zie woonsituatie.js en WoonsituatieController.java)
     }
 
     return $.ajax(
@@ -145,7 +138,6 @@ function showPatientDetails(){
 function fillPatientDetailsFields(patientData){
     try {
         const persoon = patientData.public_persoon
-        const woning = patientData.public_woonsituaties[0] || {}   // leeg object als er geen woonsituatie is
 
         // Persoonsgegevens (tabel persoon)
         document.getElementById("inputTitels").value = persoon.titels
@@ -167,12 +159,10 @@ function fillPatientDetailsFields(patientData){
         document.getElementById("inputGebdat").value = patientData.geboortedatum
         document.getElementById("inputIQ").value = patientData.iq
 
-        // Woonsituatie (nieuwste regel uit tabel woonsituatie)
-        document.getElementById("inputWoningdatum").value = woning.datum ?? ""
-        document.getElementById("WoningTypeCodelijst").value = woning.woningtype ? woning.woningtype.trim() : ""
-        document.getElementById("WoonOmstandigheidCodelijst").value = woning.woonomstandigheid ? String(woning.woonomstandigheid).trim() : ""
-        document.getElementById("WoningAanpassingCodelijst").value = woning.woningaanpassing ? String(woning.woningaanpassing).trim() : ""
-        document.getElementById("inputToelWoning").value = woning.toelichting ?? ""
+        // Woonsituaties apart ophalen (CRUD in woonsituatie.js)
+        if (typeof laadWoonsituaties === "function") {
+            laadWoonsituaties(persoon.persoon_id)
+        }
 
         // Verborgen ID-velden persoonnummer)
         document.getElementById("inputPersoonID").value = persoon.persoon_id

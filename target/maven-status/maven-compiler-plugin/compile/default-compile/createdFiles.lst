@@ -1,0 +1,13 @@
+org\examples\startcode_v2\controllers\DiagnoseController.class
+org\examples\startcode_v2\controllers\SNOMEDController.class
+org\examples\startcode_v2\ApiController$RequestType.class
+org\examples\startcode_v2\controllers\ZorgverlenerController.class
+org\examples\startcode_v2\services\ControllerService.class
+org\examples\startcode_v2\DataExtractionParameter.class
+org\examples\startcode_v2\controllers\ContactController.class
+org\examples\startcode_v2\controllers\PatientController.class
+org\examples\startcode_v2\controllers\PersoonController.class
+org\examples\startcode_v2\controllers\Patient_symptomenController.class
+org\examples\startcode_v2\ApiController.class
+org\examples\startcode_v2\DataExtractionParameterLists.class
+org\examples\startcode_v2\StartcodeV2Application.class

@@ -27,6 +27,7 @@
     <script type="text/javascript" src="../js/patient.js"></script>
     <script type="text/javascript" src="../js/patientformulier.js"></script>
     <script type="text/javascript" src="../js/diagnose.js"></script>
+    <script type="text/javascript" src="../js/woonsituatie.js"></script>
     <!-- <script type="text/javascript" th:src="@{js/database/behandelCombinatie.js}"></script>
     <script type="text/javascript" th:src="@{js/database/diagnose.js}"></script> -->
     <!-- <script type="text/javascript" th:src="@{js/utils.js}"></script> -->
@@ -81,6 +82,36 @@
 </div>
 
 
+
+<section class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Woonsituaties</h2>
+        <div>
+            <button type="button" class="btn" onclick="nieuweWoonsituatie()">
+                <i class="bi bi-plus-lg"></i> Nieuwe woonsituatie
+            </button>
+            <button type="button" class="btn btn-primary ms-1" onclick="woonsituatieOpslaan()">
+                <i class="bi bi-save"></i> Woonsituatie opslaan
+            </button>
+        </div>
+    </div>
+    <!-- Laat zien welke woonsituatie je in het formulier hierboven aan het bewerken bent -->
+    <p id="woonsituatieModus" class="small text-muted mb-2"></p>
+    <div id="woonsituatie_alert"></div>
+    <table class="table table-hover align-middle">
+        <thead>
+        <tr>
+            <th>Datum</th>
+            <th>Type</th>
+            <th>Omstandigheid</th>
+            <th>Aanpassing</th>
+            <th>Toelichting</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody id="woonsituatiesTabel"></tbody>
+    </table>
+</section>
 
 <section class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-2">
