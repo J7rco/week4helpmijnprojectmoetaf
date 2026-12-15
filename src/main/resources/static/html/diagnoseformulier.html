@@ -4,8 +4,11 @@
 </div>
 
 <div class="col-md-6">
-    <label for="inputDiagnosenaam" class="form-label">Diagnosenaam</label>
-    <input type="text" id="inputDiagnosenaam" class="form-control mb-2" required>
+    <div class="form-label">Diagnosenaam</div>
+    <div id="diagnosenaamWeergave" class="form-control-plaintext border rounded px-2 py-2 mb-2 text-muted">
+        Nog geen diagnose geselecteerd
+    </div>
+    <input type="hidden" id="inputDiagnosenaam">
     <label for="snomedDiagnoseSearch" class="form-label">Zoek in de SNOMED-lijst</label>
     <div class="input-group mb-2">
         <input id="snomedDiagnoseSearch" type="search" class="form-control" placeholder="Typ een diagnose">

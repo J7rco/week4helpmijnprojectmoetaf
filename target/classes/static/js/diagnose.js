@@ -87,7 +87,7 @@ function laadDiagnoseDetails(diagnoseID) {
 
         document.getElementById("inputDiagnoseID").value = d.diagnose_id ?? "";
         document.getElementById("inputDiagnosePatientID").value = d.patient_id ?? "";
-        document.getElementById("inputDiagnosenaam").value = d.diagnosenaam ?? "";
+        stelDiagnosenaamIn(d.diagnosenaam ?? "");
         document.getElementById("inputDiagnosedatum").value = d.diagnosedatum ?? "";
         document.getElementById("inputDiagnosestatus").value = d.diagnosestatus ?? "";
         document.getElementById("inputAandoeningOfGesteldheid").value = d.aandoening_of_gesteldheid ?? "";
@@ -99,6 +99,13 @@ function laadDiagnoseDetails(diagnoseID) {
     }).fail(function () {
         displayAlert("diagnose_alert", "Diagnosegegevens konden niet worden geladen.", "danger");
     });
+}
+
+function stelDiagnosenaamIn(naam) {
+    document.getElementById("inputDiagnosenaam").value = naam;
+    const weergave = document.getElementById("diagnosenaamWeergave");
+    weergave.textContent = naam || "Nog geen diagnose geselecteerd";
+    weergave.classList.toggle("text-muted", !naam);
 }
 
 function leesDiagnoseFormulier() {
@@ -266,7 +273,7 @@ function toonDiagnosesVanPatient(patientID) {
 }
 
 function searchSnomedDiagnose() {
-    const searchInput = document.getElementById("inputDiagnosenaam") || document.getElementById("snomedDiagnoseSearch");
+    const searchInput = document.getElementById("snomedDiagnoseSearch");
     const searchTerm = searchInput ? searchInput.value.trim() : "";
     const resultsList = document.getElementById("snomedDiagnoseResults");
 
@@ -319,7 +326,7 @@ function searchSnomedDiagnose() {
                 selectButton.className = "btn btn-sm";
                 selectButton.textContent = "Kiezen";
                 selectButton.addEventListener("click", function () {
-                    document.getElementById("inputDiagnosenaam").value = concept.term;
+                    stelDiagnosenaamIn(concept.term);
                     resultsList.replaceChildren();
                 });
 
