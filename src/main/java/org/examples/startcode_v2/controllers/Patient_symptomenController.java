@@ -52,6 +52,67 @@ public class Patient_symptomenController extends ApiController {
         return response;
     }
 
+    @PutMapping("/{patientId}/symptoms/{symptomId}")
+    public ResponseEntity<String> updateSymptom(
+            @PathVariable String patientId,
+            @PathVariable String symptomId,
+            @RequestBody String jsonInput) {
+        final int patient;
+        final int symptom;
+        try {
+            patient = Integer.parseInt(patientId);
+            symptom = Integer.parseInt(symptomId);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body("Patient-ID en symptoom-ID moeten integers zijn");
+        }
+
+        final JSONObject input;
+        try {
+            input = new JSONObject(jsonInput);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body("Ongeldige JSON voor de symptoomwijziging");
+        }
+        String beloop = input.optString("beloop", "").trim();
+        String ernst = input.optString("ernst", "").trim();
+        String toelichting = input.optString("toelichting", "").trim();
+        if (beloop.isEmpty() || ernst.isEmpty()) {
+            return ResponseEntity.badRequest().body("Beloop en ernst zijn verplicht");
+        }
+
+        String mutation = "mutation WijzigSymptoom($patientId: Int!, $symptomId: Int!, "
+                + "$beloop: String!, $ernst: String!, $toelichting: String!) { "
+                + "update_symptoom(where: {symptoom_id: {_eq: $symptomId}, "
+                + "public_p_heeft_s: {persoon_id: {_eq: $patientId}}}, "
+                + "_set: {beloop: $beloop, ernst: $ernst, toelichting: $toelichting}) { "
+                + "affected_rows returning { symptoom_id naam beloop ernst toelichting } } }";
+        String body = new JSONObject().put("query", mutation)
+                .put("variables", new JSONObject()
+                        .put("patientId", patient)
+                        .put("symptomId", symptom)
+                        .put("beloop", beloop)
+                        .put("ernst", ernst)
+                        .put("toelichting", toelichting))
+                .toString();
+        ResponseEntity<String> response = sendPostRequest(graphqlUrl, body, false);
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            return response;
+        }
+
+        try {
+            JSONObject result = new JSONObject(response.getBody() == null ? "{}" : response.getBody());
+            if (result.has("errors")) {
+                return ResponseEntity.internalServerError().body(result.getJSONArray("errors").toString());
+            }
+            JSONObject updateResult = result.getJSONObject("data").getJSONObject("update_symptoom");
+            if (updateResult.getInt("affected_rows") == 0) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(updateResult.toString());
+        } catch (RuntimeException e) {
+            return ResponseEntity.internalServerError().body("Ongeldig antwoord bij het aanpassen van het symptoom");
+        }
+    }
+
     @PostMapping("/{id}/symptoms")
     public ResponseEntity<String> addSymptom(
             @PathVariable String id,
