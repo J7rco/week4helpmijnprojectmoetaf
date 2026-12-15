@@ -93,6 +93,31 @@
                     <textarea id="inputSoep" class="form-control" rows="5"
                               placeholder="S: subjectief&#10;O: objectief&#10;E: evaluatie&#10;P: plan"></textarea>
                 </div>
+
+                <div class="col-12">
+                    <section class="border rounded p-3">
+                        <h3 class="h6">Verrichting (optioneel)</h3>
+                        <p class="small text-muted">Vul alle velden in om een verrichting aan dit contact toe te voegen.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="inputVerrichtingType" class="form-label">Verrichtingtype</label>
+                                <input id="inputVerrichtingType" type="text" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="inputVerrichtingStartdatum" class="form-label">Startdatum</label>
+                                <input id="inputVerrichtingStartdatum" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="inputVerrichtingEinddatum" class="form-label">Einddatum</label>
+                                <input id="inputVerrichtingEinddatum" type="date" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label for="inputVerrichtingToelichting" class="form-label">Toelichting verrichting</label>
+                                <textarea id="inputVerrichtingToelichting" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             </div>
 
             <button type="button" class="btn btn-primary mt-3" onclick="contactOpslaan()">

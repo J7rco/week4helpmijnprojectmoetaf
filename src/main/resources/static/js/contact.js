@@ -102,7 +102,7 @@ function toonContacten(contacten) {
 
     contacten.forEach(function (c) {
         const li = document.createElement("li")
-        li.className = "list-group-item d-flex justify-content-between align-items-center"
+        li.className = "list-group-item"
 
         const tekst = document.createElement("div")
         const titel = document.createElement("b")
@@ -128,10 +128,52 @@ function toonContacten(contacten) {
             verwijderContact(c.contact_id)
         })
 
-        const knoppen = document.createElement("div")
-        knoppen.append(bewerkKnop, verwijderKnop)
+        const verrichtingenKnop = document.createElement("button")
+        verrichtingenKnop.type = "button"
+        verrichtingenKnop.className = "btn btn-sm btn-outline-primary ms-1"
+        verrichtingenKnop.textContent = "Verrichtingen tonen"
 
-        li.append(tekst, knoppen)
+        const knoppen = document.createElement("div")
+        knoppen.className = "d-flex flex-wrap justify-content-end"
+        knoppen.append(bewerkKnop, verwijderKnop, verrichtingenKnop)
+
+        const kop = document.createElement("div")
+        kop.className = "d-flex justify-content-between align-items-center gap-3"
+        kop.append(tekst, knoppen)
+
+        const paneel = document.createElement("div")
+        paneel.className = "mt-3"
+        paneel.hidden = true
+        const paneelKop = document.createElement("div")
+        paneelKop.className = "d-flex justify-content-between align-items-center mb-2"
+        const paneelTitel = document.createElement("h3")
+        paneelTitel.className = "h6 mb-0"
+        paneelTitel.textContent = "Verrichtingen"
+        const toevoegen = document.createElement("button")
+        toevoegen.type = "button"
+        toevoegen.className = "btn btn-sm btn-outline-primary"
+        toevoegen.textContent = "Verrichting toevoegen"
+        toevoegen.addEventListener("click", function () {
+            bewerkContact(c)
+            const veld = document.getElementById("inputVerrichtingType")
+            veld.scrollIntoView({ behavior: "smooth", block: "center" })
+            veld.focus()
+        })
+        paneelKop.append(paneelTitel, toevoegen)
+        const verrichtingenLijst = document.createElement("ul")
+        verrichtingenLijst.className = "list-group"
+        paneel.append(paneelKop, verrichtingenLijst)
+
+        verrichtingenKnop.addEventListener("click", function () {
+            paneel.hidden = !paneel.hidden
+            verrichtingenKnop.textContent = paneel.hidden
+                ? "Verrichtingen tonen" : "Verrichtingen verbergen"
+            if (!paneel.hidden && verrichtingenLijst.dataset.loaded !== "true") {
+                laadVerrichtingen(c.contact_id, verrichtingenLijst)
+            }
+        })
+
+        li.append(kop, paneel)
         lijst.append(li)
     })
 }
@@ -139,6 +181,173 @@ function toonContacten(contacten) {
 
 // Leest het formulier uit. De patiënt komt uit de sessie; de zorgverlener vult de server zelf in
 // (de ingelogde zorgverlener, zie ContactController.insertContact).
+function toonContactAPIError(xhr, fallback) {
+    const alert = document.createElement("div")
+    alert.className = "alert alert-danger alert-dismissible"
+    alert.setAttribute("role", "alert")
+    const message = document.createElement("div")
+    message.textContent = xhr.responseText || fallback
+    const close = document.createElement("button")
+    close.type = "button"
+    close.className = "btn-close"
+    close.setAttribute("data-bs-dismiss", "alert")
+    close.setAttribute("aria-label", "Sluiten")
+    alert.append(message, close)
+    document.getElementById("contact_alert").appendChild(alert)
+}
+
+function laadVerrichtingen(contactID, lijst) {
+    lijst.dataset.loaded = "false"
+    lijst.replaceChildren()
+    $.getJSON("/contact/verrichtingen/" + encodeURIComponent(contactID))
+        .done(function (response) {
+            const data = response.data || response
+            const verrichtingen = data.verrichting || []
+            lijst.dataset.loaded = "true"
+            if (verrichtingen.length === 0) {
+                const leeg = document.createElement("li")
+                leeg.className = "list-group-item text-muted"
+                leeg.textContent = "Geen verrichtingen bij dit contact."
+                lijst.appendChild(leeg)
+                return
+            }
+            verrichtingen.forEach(function (verrichting) {
+                toonVerrichting(verrichting, contactID, lijst)
+            })
+        })
+        .fail(function (xhr) {
+            toonContactAPIError(xhr, "Verrichtingen konden niet worden geladen.")
+        })
+}
+
+function toonVerrichting(verrichting, contactID, lijst) {
+    const item = document.createElement("li")
+    item.className = "list-group-item"
+    const rij = document.createElement("div")
+    rij.className = "d-flex justify-content-between align-items-start gap-3"
+    const details = document.createElement("div")
+    details.className = "flex-grow-1"
+    const type = document.createElement("div")
+    type.className = "fw-semibold"
+    type.textContent = verrichting.verrichtingtype || "Verrichting"
+    const datums = document.createElement("div")
+    datums.className = "small"
+    datums.textContent = "Start: " + (verrichting.verrichting_startdatum || "-")
+        + " · Eind: " + (verrichting.verrichting_einddatum || "-")
+    const toelichting = document.createElement("div")
+    toelichting.className = "small text-muted"
+    toelichting.textContent = verrichting.verrichting_toelichting || ""
+    details.append(type, datums, toelichting)
+
+    const acties = document.createElement("div")
+    acties.className = "d-flex gap-2 flex-shrink-0"
+    const aanpassen = document.createElement("button")
+    aanpassen.type = "button"
+    aanpassen.className = "btn btn-sm btn-outline-primary"
+    aanpassen.textContent = "Aanpassen"
+    const verwijderen = document.createElement("button")
+    verwijderen.type = "button"
+    verwijderen.className = "btn btn-sm btn-outline-danger"
+    verwijderen.textContent = "Verwijderen"
+    verwijderen.addEventListener("click", function () {
+        verwijderVerrichting(verrichting, contactID, lijst, verwijderen)
+    })
+    acties.append(aanpassen, verwijderen)
+    rij.append(details, acties)
+
+    const editor = document.createElement("form")
+    editor.className = "row g-2 mt-2"
+    editor.hidden = true
+    const typeVeld = maakVerrichtingBewerkveld("Verrichtingtype", "type", verrichting.verrichtingtype, "text")
+    const startVeld = maakVerrichtingBewerkveld("Startdatum", "startdatum", verrichting.verrichting_startdatum, "date")
+    const eindVeld = maakVerrichtingBewerkveld("Einddatum", "einddatum", verrichting.verrichting_einddatum, "date")
+    const toelichtingVeld = maakVerrichtingBewerkveld(
+        "Toelichting", "toelichting", verrichting.verrichting_toelichting, "textarea")
+    typeVeld.wrapper.className = "col-12"
+    startVeld.wrapper.className = "col-md-6"
+    eindVeld.wrapper.className = "col-md-6"
+    toelichtingVeld.wrapper.className = "col-12"
+    const editorActies = document.createElement("div")
+    editorActies.className = "col-12 d-flex gap-2"
+    const opslaan = document.createElement("button")
+    opslaan.type = "submit"
+    opslaan.className = "btn btn-sm btn-primary"
+    opslaan.textContent = "Opslaan"
+    const annuleren = document.createElement("button")
+    annuleren.type = "button"
+    annuleren.className = "btn btn-sm btn-secondary"
+    annuleren.textContent = "Annuleren"
+    annuleren.addEventListener("click", function () {
+        editor.hidden = true
+        aanpassen.focus()
+    })
+    editorActies.append(opslaan, annuleren)
+    editor.append(typeVeld.wrapper, startVeld.wrapper, eindVeld.wrapper, toelichtingVeld.wrapper, editorActies)
+    editor.addEventListener("submit", function (event) {
+        event.preventDefault()
+        pasVerrichtingAan(verrichting, contactID, lijst, editor, opslaan)
+    })
+    aanpassen.addEventListener("click", function () {
+        editor.hidden = !editor.hidden
+        if (!editor.hidden) typeVeld.input.focus()
+    })
+
+    item.append(rij, editor)
+    lijst.appendChild(item)
+}
+
+function maakVerrichtingBewerkveld(labelTekst, naam, waarde, type) {
+    const wrapper = document.createElement("div")
+    const label = document.createElement("label")
+    label.className = "form-label mb-1"
+    label.textContent = labelTekst
+    const input = document.createElement(type === "textarea" ? "textarea" : "input")
+    input.className = "form-control form-control-sm"
+    input.name = naam
+    if (type === "textarea") input.rows = 2
+    else input.type = type
+    input.value = waarde || ""
+    input.required = true
+    input.id = "verrichting-" + naam + "-" + Math.random().toString(36).slice(2)
+    label.htmlFor = input.id
+    wrapper.append(label, input)
+    return { wrapper: wrapper, input: input }
+}
+
+function pasVerrichtingAan(verrichting, contactID, lijst, editor, opslaanKnop) {
+    const wijzigingen = {
+        type: editor.elements.namedItem("type").value.trim(),
+        startdatum: editor.elements.namedItem("startdatum").value,
+        einddatum: editor.elements.namedItem("einddatum").value,
+        toelichting: editor.elements.namedItem("toelichting").value.trim()
+    }
+    opslaanKnop.disabled = true
+    $.ajax("/contact/verrichting/" + encodeURIComponent(verrichting.verrichting_id), {
+        type: "PUT",
+        contentType: "application/json",
+        data: JSON.stringify(wijzigingen)
+    }).done(function () {
+        laadVerrichtingen(contactID, lijst)
+    }).fail(function (xhr) {
+        opslaanKnop.disabled = false
+        toonContactAPIError(xhr, "Verrichting kon niet worden aangepast.")
+    })
+}
+
+function verwijderVerrichting(verrichting, contactID, lijst, knop) {
+    if (!confirm("Weet je zeker dat je deze verrichting wilt verwijderen?")) return
+    knop.disabled = true
+    $.ajax("/contact/verrichting/" + encodeURIComponent(verrichting.verrichting_id), {
+        type: "DELETE"
+    }).done(function () {
+        laadVerrichtingen(contactID, lijst)
+    }).fail(function (xhr) {
+        knop.disabled = false
+        toonContactAPIError(xhr, "Verrichting kon niet worden verwijderd.")
+    })
+}
+
+
 function leesContactFormulier() {
     return {
         datum_tijd: replaceEmptyStrWithNull(document.getElementById("inputDatumTijd").value),
@@ -161,6 +370,18 @@ function contactOpslaan() {
         return
     }
 
+    const verrichting = leesVerrichtingFormulier()
+    if (verrichting) {
+        const ontbrekendeVelden = Object.values(verrichting).some(function (waarde) {
+            return !waarde
+        })
+        if (ontbrekendeVelden) {
+            displayAlert("contact_alert", "Vul alle verrichtingsvelden in, of laat ze allemaal leeg.", "warning")
+            return
+        }
+        contact.verrichting = verrichting
+    }
+
     let url = "/contact/insert"
     if (geselecteerdContactID !== null) {
         url = "/contact/update"
@@ -173,13 +394,33 @@ function contactOpslaan() {
         contentType: "application/json",
         dataType: "json",
         data: JSON.stringify(contact)
-    }).done(function () {
-        displayAlert("contact_alert", "Contact opgeslagen!", "success")
+    }).done(function (result) {
+        const message = verrichting
+            ? "Contact " + result.contact_id + " en verrichting " + result.verrichting_id + " opgeslagen!"
+            : "Contact opgeslagen!"
+        displayAlert("contact_alert", message, "success")
         nieuwContact()
         laadContacten()
-    }).fail(function () {
-        displayAlert("contact_alert", "Contact kon niet worden opgeslagen", "danger")
+    }).fail(function (xhr) {
+        displayAlert("contact_alert", xhr.responseText || "Contact kon niet worden opgeslagen", "danger")
     })
+}
+
+function leesVerrichtingFormulier() {
+    const verrichting = {
+        verrichting_toelichting: document.getElementById("inputVerrichtingToelichting").value.trim(),
+        verrichting_einddatum: document.getElementById("inputVerrichtingEinddatum").value,
+        verrichting_startdatum: document.getElementById("inputVerrichtingStartdatum").value,
+        verrichtingtype: document.getElementById("inputVerrichtingType").value.trim()
+    }
+    return Object.values(verrichting).some(Boolean) ? verrichting : null
+}
+
+function wisVerrichtingFormulier() {
+    document.getElementById("inputVerrichtingToelichting").value = ""
+    document.getElementById("inputVerrichtingEinddatum").value = ""
+    document.getElementById("inputVerrichtingStartdatum").value = ""
+    document.getElementById("inputVerrichtingType").value = ""
 }
 
 
@@ -203,6 +444,7 @@ function verwijderContact(contactID) {
 // Knop "Bewerken": zet het contact in het formulier
 function bewerkContact(c) {
     geselecteerdContactID = c.contact_id
+    wisVerrichtingFormulier()
 
     // datetime-local verwacht "2026-12-15T10:30", de database geeft "2026-12-15T10:30:00"
     document.getElementById("inputDatumTijd").value = c.datum_tijd ? String(c.datum_tijd).substring(0, 16) : ""
@@ -219,6 +461,7 @@ function bewerkContact(c) {
 // Knop "Nieuw contact": maakt het formulier leeg
 function nieuwContact() {
     geselecteerdContactID = null
+    wisVerrichtingFormulier()
 
     document.getElementById("inputDatumTijd").value = ""
     document.getElementById("inputContactType").value = ""
