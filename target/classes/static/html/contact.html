@@ -100,8 +100,18 @@
                         <p class="small text-muted">Vul alle velden in om een verrichting aan dit contact toe te voegen.</p>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="inputVerrichtingType" class="form-label">Verrichtingtype</label>
-                                <input id="inputVerrichtingType" type="text" class="form-control">
+                                <div class="form-label">Verrichtingtype</div>
+                                <div id="geselecteerdVerrichtingType" class="form-control-plaintext border rounded px-2 py-2 mb-2 text-muted">
+                                    Nog geen verrichtingtype geselecteerd
+                                </div>
+                                <input id="inputVerrichtingType" type="hidden">
+                                <div class="input-group">
+                                    <input id="zoekVerrichtingType" type="search" class="form-control" placeholder="Zoek een SNOMED-procedure">
+                                    <button type="button" class="btn" onclick="zoekSnomedVerrichtingType()">
+                                        <i class="bi bi-search"></i> Zoeken
+                                    </button>
+                                </div>
+                                <ul id="snomedVerrichtingTypeResultaten" class="list-group mt-2"></ul>
                             </div>
                             <div class="col-md-6">
                                 <label for="inputVerrichtingStartdatum" class="form-label">Startdatum</label>

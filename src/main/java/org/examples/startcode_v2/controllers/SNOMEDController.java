@@ -13,13 +13,23 @@ public class SNOMEDController extends ApiController {
     private static final String SEARCH_URL_DESCRIPTIONS = "https://snowstorm.mi-x.nl/MAIN/concepts?activeFilter=true&term=";
     private static final String SEARCH_URL_CONCEPTS = "https://snowstorm.mi-x.nl/MAIN/concepts/";
     private static final String ECL = "<< 404684003 |Clinical finding (finding)| MINUS << 64572001 |Disease (disorder)|";
+    private static final String ECL_PROCEDURES = "<< 71388002 |Procedure (procedure)|";
 
     @GetMapping("/symptoms")
     public ResponseEntity<String> searchSymptoms(@RequestParam("search") String searchString) {
+        return searchWithEcl(searchString, ECL);
+    }
+
+    @GetMapping("/procedures")
+    public ResponseEntity<String> searchProcedures(@RequestParam("search") String searchString) {
+        return searchWithEcl(searchString, ECL_PROCEDURES);
+    }
+
+    private ResponseEntity<String> searchWithEcl(String searchString, String ecl) {
         String encodedSearch = URLEncoder.encode(searchString.trim(), StandardCharsets.UTF_8);
         String url = SEARCH_URL_DESCRIPTIONS + encodedSearch
                 + "&language=nl&active=true&conceptActive=true&limit=20&ecl="
-                + URLEncoder.encode(ECL, StandardCharsets.UTF_8);
+                + URLEncoder.encode(ecl, StandardCharsets.UTF_8);
         return sendGetRequest(url, false);
     }
 

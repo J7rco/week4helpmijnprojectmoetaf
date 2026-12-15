@@ -230,6 +230,12 @@ function toonVerrichting(verrichting, contactID, lijst) {
     const type = document.createElement("div")
     type.className = "fw-semibold"
     type.textContent = verrichting.verrichtingtype || "Verrichting"
+    if (/^\d+$/.test(String(verrichting.verrichtingtype || ""))) {
+        $.getJSON("/snomed/searchConcept/" + encodeURIComponent(verrichting.verrichtingtype))
+            .done(function (concept) {
+                type.textContent = preferredSnomedTerm(concept) || verrichting.verrichtingtype
+            })
+    }
     const datums = document.createElement("div")
     datums.className = "small"
     datums.textContent = "Start: " + (verrichting.verrichting_startdatum || "-")
@@ -258,7 +264,7 @@ function toonVerrichting(verrichting, contactID, lijst) {
     const editor = document.createElement("form")
     editor.className = "row g-2 mt-2"
     editor.hidden = true
-    const typeVeld = maakVerrichtingBewerkveld("Verrichtingtype", "type", verrichting.verrichtingtype, "text")
+    const typeVeld = maakVerrichtingTypeSelector(verrichting.verrichtingtype)
     const startVeld = maakVerrichtingBewerkveld("Startdatum", "startdatum", verrichting.verrichting_startdatum, "date")
     const eindVeld = maakVerrichtingBewerkveld("Einddatum", "einddatum", verrichting.verrichting_einddatum, "date")
     const toelichtingVeld = maakVerrichtingBewerkveld(
@@ -289,7 +295,7 @@ function toonVerrichting(verrichting, contactID, lijst) {
     })
     aanpassen.addEventListener("click", function () {
         editor.hidden = !editor.hidden
-        if (!editor.hidden) typeVeld.input.focus()
+        if (!editor.hidden) typeVeld.search.focus()
     })
 
     item.append(rij, editor)
@@ -312,6 +318,140 @@ function maakVerrichtingBewerkveld(labelTekst, naam, waarde, type) {
     label.htmlFor = input.id
     wrapper.append(label, input)
     return { wrapper: wrapper, input: input }
+}
+
+function maakVerrichtingTypeSelector(huidigeCode) {
+    const wrapper = document.createElement("div")
+    const label = document.createElement("label")
+    label.className = "form-label mb-1"
+    label.textContent = "Verrichtingtype"
+
+    const display = document.createElement("div")
+    display.className = "form-control-plaintext border rounded px-2 py-2 mb-2"
+    const hidden = document.createElement("input")
+    hidden.type = "hidden"
+    hidden.name = "type"
+    hidden.value = huidigeCode || ""
+    hidden.id = "verrichtingtype-code-" + Math.random().toString(36).slice(2)
+
+    const search = document.createElement("input")
+    search.type = "search"
+    search.className = "form-control"
+    search.placeholder = "Zoek een SNOMED-procedure"
+    const searchID = "verrichtingtype-search-" + Math.random().toString(36).slice(2)
+    search.id = searchID
+    const searchLabel = document.createElement("label")
+    searchLabel.className = "visually-hidden"
+    searchLabel.htmlFor = searchID
+    searchLabel.textContent = "Zoek een SNOMED-procedure"
+    const searchButton = document.createElement("button")
+    searchButton.type = "button"
+    searchButton.className = "btn btn-outline-secondary"
+    searchButton.textContent = "Zoeken"
+    const searchGroup = document.createElement("div")
+    searchGroup.className = "input-group"
+    searchGroup.append(search, searchButton)
+
+    const results = document.createElement("ul")
+    results.className = "list-group mt-2"
+    searchButton.addEventListener("click", function () {
+        zoekNaarSnomedProcedures(search.value, results, hidden, display)
+    })
+    search.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault()
+            zoekNaarSnomedProcedures(search.value, results, hidden, display)
+        }
+    })
+
+    if (huidigeCode) {
+        display.textContent = huidigeCode
+        if (/^\d+$/.test(String(huidigeCode))) {
+            $.getJSON("/snomed/searchConcept/" + encodeURIComponent(huidigeCode))
+                .done(function (concept) {
+                    display.textContent = preferredSnomedTerm(concept) || huidigeCode
+                })
+        }
+    } else {
+        display.textContent = "Nog geen verrichtingtype geselecteerd"
+        display.classList.add("text-muted")
+    }
+
+    wrapper.append(label, display, hidden, searchLabel, searchGroup, results)
+    return { wrapper: wrapper, search: search }
+}
+
+function zoekSnomedVerrichtingType() {
+    zoekNaarSnomedProcedures(
+        document.getElementById("zoekVerrichtingType").value,
+        document.getElementById("snomedVerrichtingTypeResultaten"),
+        document.getElementById("inputVerrichtingType"),
+        document.getElementById("geselecteerdVerrichtingType")
+    )
+}
+
+function zoekNaarSnomedProcedures(searchTerm, resultsList, selectedCode, display) {
+    const term = searchTerm.trim()
+    resultsList.replaceChildren()
+    if (term.length < 2) {
+        displayAlert("contact_alert", "Vul minstens twee letters in om SNOMED-procedures te zoeken.", "warning")
+        return
+    }
+
+    $.getJSON("/snomed/procedures", { search: term })
+        .done(function (response) {
+            const concepts = Array.isArray(response) ? response : (response.items || [])
+            const results = concepts.map(function (concept) {
+                return {
+                    code: concept.conceptId || concept.code,
+                    term: preferredSnomedTerm(concept)
+                }
+            }).filter(function (concept) {
+                return concept.code && concept.term
+            })
+
+            if (results.length === 0) {
+                const empty = document.createElement("li")
+                empty.className = "list-group-item text-muted"
+                empty.textContent = "Geen SNOMED-procedures gevonden."
+                resultsList.appendChild(empty)
+                return
+            }
+
+            results.forEach(function (concept) {
+                const item = document.createElement("li")
+                item.className = "list-group-item d-flex justify-content-between align-items-center gap-2"
+                const text = document.createElement("span")
+                text.textContent = concept.term + " (code: " + concept.code + ")"
+                const select = document.createElement("button")
+                select.type = "button"
+                select.className = "btn btn-sm btn-outline-primary"
+                select.textContent = "Kiezen"
+                select.addEventListener("click", function () {
+                    selectedCode.value = concept.code
+                    display.textContent = concept.term
+                    display.classList.remove("text-muted")
+                    resultsList.replaceChildren()
+                })
+                item.append(text, select)
+                resultsList.appendChild(item)
+            })
+        })
+        .fail(function (xhr) {
+            toonContactAPIError(xhr, "SNOMED-procedures konden niet worden doorzocht.")
+        })
+}
+
+function preferredSnomedTerm(concept) {
+    return concept.pt?.term
+        || concept.pt
+        || concept.preferredTerm
+        || concept.fsn?.term
+        || concept.fsn
+        || concept.descriptions?.find(function (description) {
+            return description.active
+                && (description.lang === "nl" || description.languageCode === "nl")
+        })?.term
 }
 
 function pasVerrichtingAan(verrichting, contactID, lijst, editor, opslaanKnop) {
@@ -421,6 +561,11 @@ function wisVerrichtingFormulier() {
     document.getElementById("inputVerrichtingEinddatum").value = ""
     document.getElementById("inputVerrichtingStartdatum").value = ""
     document.getElementById("inputVerrichtingType").value = ""
+    document.getElementById("zoekVerrichtingType").value = ""
+    document.getElementById("snomedVerrichtingTypeResultaten").replaceChildren()
+    const typeWeergave = document.getElementById("geselecteerdVerrichtingType")
+    typeWeergave.textContent = "Nog geen verrichtingtype geselecteerd"
+    typeWeergave.classList.add("text-muted")
 }
 
 
