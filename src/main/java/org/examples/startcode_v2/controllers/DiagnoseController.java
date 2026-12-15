@@ -116,8 +116,17 @@ public class DiagnoseController extends ApiController {
 
     @DeleteMapping(value = "/delete/{diagnoseId}")
     public ResponseEntity<String> deleteDiagnose(@PathVariable String diagnoseId) {
-        return sendDeleteRequest(REQUESTMAPPING + "/delete/" + diagnoseId, true);
+        final int id;
+        try {
+            id = Integer.parseInt(diagnoseId);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body("Diagnose-ID moet een integer zijn");
+        }
+        String mutation = "mutation DiagnoseVerwijderen($id: Int!) { "
+                + "delete_diagnose_by_pk(diagnose_id: $id) { diagnose_id } }";
+        return stuurGraphql(mutation, new JSONObject().put("id", id));
     }
+
 
     private Object haalId(Map<String, Object> body) {
         for (String sleutel : new String[]{ID_KOLOM, "diagnoseid", "id"}) {
