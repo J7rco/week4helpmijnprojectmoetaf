@@ -156,6 +156,11 @@ function deleteDiagnoseFromPatient(diagnose, patientID, button) {
     const diagnoseID = diagnose && diagnose.diagnose_id;
     if (!diagnoseID) return;
 
+    const naam = diagnose && diagnose.diagnosenaam
+        ? ` "${diagnose.diagnosenaam}"`
+        : "";
+    if (!confirm(`Weet je zeker dat je de diagnose${naam} wilt verwijderen?`)) return;
+
     if (button) {
         button.disabled = true;
     }
@@ -191,13 +196,18 @@ function deleteDiagnoseFromPatient(diagnose, patientID, button) {
 function verwijderDiagnose(button) {
     const diagnoseID = document.getElementById("inputDiagnoseID")?.value;
     const patientID = document.getElementById("inputDiagnosePatientID")?.value || getPatientIDFromDiagnoseURL();
+    const diagnosenaam = document.getElementById("inputDiagnosenaam")?.value;
     const deleteButton = button || document.getElementById("btnVerwijderDiagnose");
 
     if (!diagnoseID) return;
-    if (!confirm("Weet je zeker dat je deze diagnose wilt verwijderen?")) return;
 
-    deleteDiagnoseFromPatient({ diagnose_id: diagnoseID }, patientID, deleteButton);
+    deleteDiagnoseFromPatient(
+        { diagnose_id: diagnoseID, diagnosenaam: diagnosenaam },
+        patientID,
+        deleteButton
+    );
 }
+
 
 function toonDiagnosesVanPatient(patientID) {
     const container = document.getElementById("patientDiagnosesList");

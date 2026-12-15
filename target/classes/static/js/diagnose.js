@@ -15,6 +15,28 @@ function terugNaarPatient() {
     }
 }
 
+function showDiagnoseAlert(containerId, message, type) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const alert = document.createElement("div");
+    alert.className = "alert alert-" + type + " alert-dismissible";
+    alert.setAttribute("role", "alert");
+
+    const text = document.createElement("div");
+    text.textContent = message;
+    alert.appendChild(text);
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "btn-close";
+    close.setAttribute("data-bs-dismiss", "alert");
+    close.setAttribute("aria-label", "Sluiten");
+    alert.appendChild(close);
+
+    container.appendChild(alert);
+}
+
 function laadDiagnoseFormulier(callback) {
     $("#diagnose-details-form").load("/html/diagnoseformulier.html", function (response, status) {
         if (status === "error") {
@@ -129,22 +151,63 @@ function opslaanDiagnose() {
     });
 }
 
-function verwijderDiagnose() {
-    const diagnoseID = document.getElementById("inputDiagnoseID").value;
-    const patientID = document.getElementById("inputDiagnosePatientID").value || getPatientIDFromDiagnoseURL();
+function deleteDiagnoseFromPatient(diagnose, patientID, button) {
+    const targetPatientID = patientID || getPatientIDFromDiagnoseURL();
+    const diagnoseID = diagnose && diagnose.diagnose_id;
     if (!diagnoseID) return;
 
-    if (!confirm("Weet je zeker dat je deze diagnose wilt verwijderen?")) return;
+    const naam = diagnose && diagnose.diagnosenaam
+        ? ` "${diagnose.diagnosenaam}"`
+        : "";
+    if (!confirm(`Weet je zeker dat je de diagnose${naam} wilt verwijderen?`)) return;
 
-    $.ajax({
-        url: "/diagnose/delete/" + encodeURIComponent(diagnoseID),
+    if (button) {
+        button.disabled = true;
+    }
+
+    $.ajax("/diagnose/delete/" + encodeURIComponent(diagnoseID), {
         type: "DELETE"
-    }).done(function () {
-        window.location.href = "/html/patient.html?patientID=" + encodeURIComponent(patientID);
-    }).fail(function () {
-        displayAlert("diagnose_alert", "Diagnose kon niet worden verwijderd.", "danger");
-    });
+    })
+        .done(function () {
+            if (targetPatientID && document.getElementById("patientDiagnosesList")) {
+                toonDiagnosesVanPatient(targetPatientID);
+                showDiagnoseAlert("patient_update_alert", "Diagnose verwijderd.", "success");
+            } else if (targetPatientID) {
+                window.location.href = "/html/patient.html?patientID=" + encodeURIComponent(targetPatientID);
+            } else {
+                window.location.href = "/html/patientlijst.html";
+            }
+        })
+        .fail(function (xhr) {
+            if (button) {
+                button.disabled = false;
+            }
+            const alertTarget = document.getElementById("patientDiagnosesList")
+                ? "patient_update_alert"
+                : "diagnose_alert";
+            showDiagnoseAlert(
+                alertTarget,
+                xhr.responseText || "De diagnose kon niet worden verwijderd.",
+                "danger"
+            );
+        });
 }
+
+function verwijderDiagnose(button) {
+    const diagnoseID = document.getElementById("inputDiagnoseID")?.value;
+    const patientID = document.getElementById("inputDiagnosePatientID")?.value || getPatientIDFromDiagnoseURL();
+    const diagnosenaam = document.getElementById("inputDiagnosenaam")?.value;
+    const deleteButton = button || document.getElementById("btnVerwijderDiagnose");
+
+    if (!diagnoseID) return;
+
+    deleteDiagnoseFromPatient(
+        { diagnose_id: diagnoseID, diagnosenaam: diagnosenaam },
+        patientID,
+        deleteButton
+    );
+}
+
 
 function toonDiagnosesVanPatient(patientID) {
     const container = document.getElementById("patientDiagnosesList");
@@ -164,7 +227,7 @@ function toonDiagnosesVanPatient(patientID) {
 
         diagnoses.forEach(function (d) {
             const li = document.createElement("li");
-            li.className = "list-group-item d-flex justify-content-between align-items-center";
+            li.className = "list-group-item d-flex justify-content-between align-items-center gap-3";
 
             const tekst = document.createElement("div");
             const titel = document.createElement("strong");
@@ -176,12 +239,25 @@ function toonDiagnosesVanPatient(patientID) {
             sub.textContent = (d.toelichting || "") + statusTekst + datumTekst;
             tekst.append(titel, sub);
 
+            const actions = document.createElement("div");
+            actions.className = "d-flex gap-2";
+
             const link = document.createElement("a");
-            link.className = "btn btn-sm";
+            link.className = "btn btn-sm btn-outline-secondary";
             link.href = "/html/diagnose.html?diagnoseID=" + encodeURIComponent(d.diagnose_id) + "&patientID=" + encodeURIComponent(patientID);
             link.textContent = "Bekijken / bewerken";
 
-            li.append(tekst, link);
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "btn btn-sm btn-outline-danger";
+            deleteButton.textContent = "Verwijderen";
+            deleteButton.setAttribute("aria-label", "Verwijder diagnose " + (d.diagnosenaam || d.diagnose_id));
+            deleteButton.addEventListener("click", function () {
+                deleteDiagnoseFromPatient(d, patientID, deleteButton);
+            });
+
+            actions.append(link, deleteButton);
+            li.append(tekst, actions);
             container.appendChild(li);
         });
     }).fail(function () {
@@ -190,7 +266,8 @@ function toonDiagnosesVanPatient(patientID) {
 }
 
 function searchSnomedDiagnose() {
-    const searchTerm = document.getElementById("snomedDiagnoseSearch").value.trim();
+    const searchInput = document.getElementById("inputDiagnosenaam") || document.getElementById("snomedDiagnoseSearch");
+    const searchTerm = searchInput ? searchInput.value.trim() : "";
     const resultsList = document.getElementById("snomedDiagnoseResults");
 
     resultsList.replaceChildren();
