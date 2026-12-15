@@ -118,7 +118,10 @@ function updatePatient(patient){
         patient: {
             geboortedatum: patient.geboortedatum,
             iq: patient.iq
-        }
+        },
+        // Woonsituaties hebben een eigen CRUD-flow; deze lege lijst voldoet aan de
+        // verplichte Hasura-variabele zonder bestaande woonsituaties te overschrijven.
+        woningen: []
         // Woonsituaties worden apart opgeslagen (zie woonsituatie.js en WoonsituatieController.java)
     }
 
@@ -127,7 +130,6 @@ function updatePatient(patient){
         {
             data: JSON.stringify(variables),
             contentType: "application/json",
-            dataType: 'json',
             type: "POST",
             complete: function (result) {}
         }
@@ -206,8 +208,10 @@ function savePatientAccountChanges(){
     updatePatient(patient).done(function(){{
         displayAlert("patient_update_alert", "Wijzigingen opgeslagen!", "success")
         window.location.reload()
-    }}).fail(function(){
-        displayAlert("patient_update_alert", "Wijzigingen konden niet worden opgeslagen, probeer het later nog eens", "danger")
+    }}).fail(function(xhr, textStatus, errorThrown){
+        const detail = xhr.responseText
+            || ["HTTP " + xhr.status, xhr.statusText, textStatus, errorThrown].filter(Boolean).join(" · ")
+        displayAlert("patient_update_alert", "Wijzigingen konden niet worden opgeslagen: " + detail, "danger")
     })
 }
 

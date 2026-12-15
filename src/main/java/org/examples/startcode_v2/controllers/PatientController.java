@@ -61,7 +61,19 @@ public class PatientController extends ApiController {
 
     @PostMapping(value = "/update")
     public ResponseEntity<String> updatePatient(@RequestBody String jsonInputString) {
-        return sendPostRequest(REQUESTMAPPING + "/update", jsonInputString, true);
+        ResponseEntity<String> response = sendPostRequest(REQUESTMAPPING + "/update", jsonInputString, true);
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            return response;
+        }
+        try {
+            JSONObject result = new JSONObject(response.getBody() == null ? "{}" : response.getBody());
+            if (result.has("errors")) {
+                return ResponseEntity.internalServerError().body(result.getJSONArray("errors").toString());
+            }
+        } catch (RuntimeException ignored) {
+            // Een REST-endpoint kan ook een niet-GraphQL-JSON-antwoord teruggeven.
+        }
+        return response;
     }
 
     @DeleteMapping(value = "/delete/{id}")
