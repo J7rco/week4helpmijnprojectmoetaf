@@ -1,4 +1,4 @@
-// Gekozen patiënt: uit de sessie (zie utils.js). Een oude link met ?patientID= werkt ook nog.
+
 function getPatientIDFromURL(){
     return getParamFromURL("patientID") || getGeselecteerdePatientID()
 }
@@ -119,10 +119,10 @@ function updatePatient(patient){
             geboortedatum: patient.geboortedatum,
             iq: patient.iq
         },
-        // Woonsituaties hebben een eigen CRUD-flow; deze lege lijst voldoet aan de
-        // verplichte Hasura-variabele zonder bestaande woonsituaties te overschrijven.
+
+
         woningen: []
-        // Woonsituaties worden apart opgeslagen (zie woonsituatie.js en WoonsituatieController.java)
+
     }
 
     return $.ajax(
@@ -140,10 +140,10 @@ function updatePatient(patient){
 function showPatientDetails(){
     const patientID = getPatientIDFromURL()
     if (!patientID) {
-        window.location.href = "/patients"     // geen patiënt gekozen: terug naar de lijst
+        window.location.href = "/patients"
         return
     }
-    // kwam je binnen via een oude link met ?patientID=, zet hem dan ook in de sessie
+
     if (getParamFromURL("patientID")) {
         kiesPatient(patientID)
     }
@@ -158,7 +158,7 @@ function fillPatientDetailsFields(patientData){
     try {
         const persoon = patientData.public_persoon
 
-        // Persoonsgegevens (tabel persoon)
+
         document.getElementById("inputTitels").value = persoon.titels
         document.getElementById("inputVoornaam").value = persoon.voornamen
         document.getElementById("inputInitialen").value = persoon.initialen
@@ -174,16 +174,16 @@ function fillPatientDetailsFields(patientData){
         document.getElementById("inputEmailadres").value = persoon.emailadres
         document.getElementById("inputTelefoonnummer").value = persoon.telefoonnummer
 
-        // Patiëntgegevens (tabel patient)
+
         document.getElementById("inputGebdat").value = patientData.geboortedatum
         document.getElementById("inputIQ").value = patientData.iq
 
-        // Woonsituaties apart ophalen (CRUD in woonsituatie.js)
+
         if (typeof laadWoonsituaties === "function") {
             laadWoonsituaties(persoon.persoon_id)
         }
 
-        // Verborgen ID-velden persoonnummer)
+
         document.getElementById("inputPersoonID").value = persoon.persoon_id
     }
     catch (error) {
@@ -228,7 +228,7 @@ function openNieuweDiagnose() {
         displayAlert("patient_update_alert", "Geen patiëntnummer gevonden.", "danger");
         return;
     }
-    sessionStorage.removeItem("selectedDiagnoseID")   // nieuwe diagnose, dus geen bestaande geselecteerd
+    sessionStorage.removeItem("selectedDiagnoseID")
     openPatientPagina(patientID, "/diagnose");
 }
 

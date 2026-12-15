@@ -24,9 +24,9 @@ class PatientControllerTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    // ---------- Hulpmethodes ----------
 
-    /** Doet een GET-verzoek naar onze controller, checkt dat het 200 OK is en geeft de JSON terug. */
+
+
     private JsonNode doeGet(String url) throws Exception {
         String body = mvc.perform(get(url))
                 .andExpect(status().isOk())
@@ -36,25 +36,25 @@ class PatientControllerTest {
         return mapper.readTree(body);
     }
 
-    /** Hasura zet het resultaat onder één sleutel, bijv. {"patient": [...]}. Deze methode haalt dat resultaat eruit. */
+
     private JsonNode haalResultaat(JsonNode antwoord) {
         assertTrue(antwoord.isObject(), "Hasura gaf geen JSON-object terug: " + antwoord);
         assertTrue(antwoord.size() > 0, "Het antwoord van Hasura is leeg");
         return antwoord.elements().next();
     }
 
-    /** Geeft de eerste patiënt uit het resultaat, of null als er geen patiënt is gevonden. */
+
     private JsonNode eerstePatient(JsonNode resultaat) {
         if (resultaat == null || resultaat.isNull()) {
-            return null;                                   // bijv. {"patient_by_pk": null}
+            return null;
         }
         if (resultaat.isArray()) {
-            return resultaat.isEmpty() ? null : resultaat.get(0); // bijv. {"patient": [ ... ]}
+            return resultaat.isEmpty() ? null : resultaat.get(0);
         }
-        return resultaat;                                  // bijv. {"patient_by_pk": { ... }}
+        return resultaat;
     }
 
-    // ---------- Tests ----------
+
 
     @Test
     void getAllGeeftLijstMetPatienten() throws Exception {
@@ -74,7 +74,7 @@ class PatientControllerTest {
         assertFalse(lijst.isEmpty(), "Er staan geen patiënten in de database om mee te testen");
         int id = lijst.get(0).get(ID_VELD).asInt();
 
-        // Vraag precies die patiënt op
+
         JsonNode patient = eerstePatient(haalResultaat(doeGet("/patient/get/" + id)));
 
         assertNotNull(patient, "Patiënt met id " + id + " werd niet gevonden");

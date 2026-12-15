@@ -37,7 +37,7 @@ public abstract class ApiController {
             con.connect();
             code = con.getResponseCode();
 
-            // Bij een fout (4xx/5xx) staat de uitleg van Hasura in de error stream
+
             InputStream stream = (code >= 400) ? con.getErrorStream() : con.getInputStream();
             StringBuilder response = new StringBuilder();
             if (stream != null) {
@@ -57,7 +57,7 @@ public abstract class ApiController {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        // Throw a server error
+
         return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(code));
     }
 
@@ -99,8 +99,8 @@ public abstract class ApiController {
             con.setRequestProperty("Content-Type", "application/json");
             con.setRequestProperty("Accept-Language", "nl");
             con.setRequestProperty("x-hasura-admin-secret", SECRET);
-            // GET-verzoeken mogen geen request body openen; dat kan HttpURLConnection
-            // anders stilzwijgend in een POST veranderen.
+
+
             con.setDoOutput(requestType == RequestType.POST);
             return con;
         } catch (MalformedURLException | URISyntaxException e) {

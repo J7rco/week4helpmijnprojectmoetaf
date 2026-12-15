@@ -1,8 +1,8 @@
-// Contacten van een patiënt: ophalen, toevoegen, wijzigen en verwijderen
-// Praat met ContactController.java (/contact/...)
 
-// Codelijsten uit de zib Contact v7.0 (https://www.zibs.nl/wiki/Contact-v7.0(2024NL))
-// In de database komt de code, op het scherm de naam. Verouderde (DEPRECATED) codes zijn weggelaten.
+
+
+
+
 const CONTACT_CODELIJSTEN = {
     inputContactType: {
         "225390008": "Triage",
@@ -48,16 +48,16 @@ const CONTACT_CODELIJSTEN = {
     }
 }
 
-let geselecteerdContactID = null   // welk contact staat in het formulier (null = nieuw)
+let geselecteerdContactID = null
 
 
-// Gekozen patiënt uit de sessie (zie utils.js); een oude link met ?patientID= werkt ook nog
+
 function getContactPatientID() {
     return getParamFromURL("patientID") || getGeselecteerdePatientID()
 }
 
 
-// Wordt aangeroepen als de pagina geladen is (onload in contact.html)
+
 function laadContactPagina() {
     const patientID = getContactPatientID()
     if (!patientID) {
@@ -65,7 +65,7 @@ function laadContactPagina() {
         return
     }
 
-    // knop "Terug naar patiënt" naar de juiste patiënt laten gaan
+
     document.getElementById("terugNaarPatient").href = "/patientDetails"
 
     vulContactKeuzelijsten()
@@ -74,7 +74,7 @@ function laadContactPagina() {
 }
 
 
-// Haalt alle contacten van de patiënt op en zet ze in de lijst
+
 function laadContacten() {
     $.getJSON("/contact/patient/" + encodeURIComponent(getContactPatientID()), function (result) {
         const contacten = Object.values(result)[0] || []
@@ -85,7 +85,7 @@ function laadContacten() {
 }
 
 
-// Zet alle contacten in de lijst
+
 function toonContacten(contacten) {
     const lijst = document.getElementById("patientContact")
     lijst.innerHTML = ""
@@ -95,7 +95,7 @@ function toonContacten(contacten) {
         return
     }
 
-    // nieuwste bovenaan
+
     contacten.sort(function (a, b) {
         return String(b.datum_tijd).localeCompare(String(a.datum_tijd))
     })
@@ -179,8 +179,8 @@ function toonContacten(contacten) {
 }
 
 
-// Leest het formulier uit. De patiënt komt uit de sessie; de zorgverlener vult de server zelf in
-// (de ingelogde zorgverlener, zie ContactController.insertContact).
+
+
 function toonContactAPIError(xhr, fallback) {
     const alert = document.createElement("div")
     alert.className = "alert alert-danger alert-dismissible"
@@ -501,7 +501,7 @@ function leesContactFormulier() {
 }
 
 
-// Knop "Contact opslaan": nieuw toevoegen of bestaand wijzigen
+
 function contactOpslaan() {
     const contact = leesContactFormulier()
 
@@ -569,7 +569,7 @@ function wisVerrichtingFormulier() {
 }
 
 
-// Knop "Verwijderen" bij een contact
+
 function verwijderContact(contactID) {
     if (!confirm("Weet je zeker dat je dit contact wilt verwijderen?")) return
 
@@ -586,12 +586,12 @@ function verwijderContact(contactID) {
 }
 
 
-// Knop "Bewerken": zet het contact in het formulier
+
 function bewerkContact(c) {
     geselecteerdContactID = c.contact_id
     wisVerrichtingFormulier()
 
-    // datetime-local verwacht "2026-12-15T10:30", de database geeft "2026-12-15T10:30:00"
+
     document.getElementById("inputDatumTijd").value = c.datum_tijd ? String(c.datum_tijd).substring(0, 16) : ""
     document.getElementById("inputContactType").value = c.contact_type ? String(c.contact_type).trim() : ""
     document.getElementById("inputContactVorm").value = c.contact_vorm ? String(c.contact_vorm).trim() : ""
@@ -603,7 +603,7 @@ function bewerkContact(c) {
 }
 
 
-// Knop "Nieuw contact": maakt het formulier leeg
+
 function nieuwContact() {
     geselecteerdContactID = null
     wisVerrichtingFormulier()
@@ -619,14 +619,14 @@ function nieuwContact() {
 }
 
 
-// 2026-12-15T10:30:00 -> 15-12-2026 10:30
+
 function datumTijdNL(datumTijd) {
     if (!datumTijd) return ""
     return new Date(datumTijd).toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" })
 }
 
 
-// Vult de drie keuzelijsten met de codes uit CONTACT_CODELIJSTEN
+
 function vulContactKeuzelijsten() {
     for (const [id, opties] of Object.entries(CONTACT_CODELIJSTEN)) {
         const select = document.getElementById(id)
@@ -641,7 +641,7 @@ function vulContactKeuzelijsten() {
 }
 
 
-// Code uit de database (bijv. "185317003") -> naam (bijv. "Telefonisch")
+
 function contactCodeNaarTekst(lijstID, code) {
     if (!code) return ""
     const schoneCode = String(code).trim()
@@ -649,5 +649,5 @@ function contactCodeNaarTekst(lijstID, code) {
     if (lijst[schoneCode]) {
         return lijst[schoneCode]
     }
-    return schoneCode     // onbekende of oude code: laat de code zelf zien
+    return schoneCode
 }

@@ -47,7 +47,7 @@ public class Webcontroller {
 
     @GetMapping("logout")
     public String logout(HttpSession sessie) {
-        sessie.invalidate();   // alles in de sessie weg
+        sessie.invalidate();
         return "redirect:/";
     }
 

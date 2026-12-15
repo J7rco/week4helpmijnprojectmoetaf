@@ -71,7 +71,7 @@ public class PatientController extends ApiController {
                 return ResponseEntity.internalServerError().body(result.getJSONArray("errors").toString());
             }
         } catch (RuntimeException ignored) {
-            // Een REST-endpoint kan ook een niet-GraphQL-JSON-antwoord teruggeven.
+
         }
         return response;
     }

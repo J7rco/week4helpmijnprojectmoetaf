@@ -27,12 +27,12 @@ public class DiagnoseController extends ApiController {
     @Value("${hasura-graphqlURL}")
     private String graphqlUrl;
 
-    // Alle velden van een diagnose die we ophalen (één keer opgeschreven, twee keer gebruikt)
+
     private static final String DIAGNOSE_VELDEN = "diagnose_id patient_id zorgverlener_id diagnosenaam diagnosedatum "
             + "diagnosestatus aandoening_of_gesteldheid is_complicatie nadere_specificatie_diagnosenaam "
             + "wijze_van_vaststellen toelichting";
 
-    // Alle diagnoses van één patiënt. Antwoord: {"diagnose": [ ... ]}
+
     @GetMapping(value = "/all/{patientId}")
     public ResponseEntity<String> getDiagnosesByPatientId(@PathVariable String patientId) {
         final int id;
@@ -47,7 +47,7 @@ public class DiagnoseController extends ApiController {
         return stuurGraphql(query, new JSONObject().put("id", id));
     }
 
-    // Eén diagnose. Antwoord: {"diagnose_by_pk": { ... }}
+
     @GetMapping(value = "/get/{diagnoseId}")
     public ResponseEntity<String> getDiagnoseById(@PathVariable String diagnoseId) {
         final int id;
@@ -75,7 +75,7 @@ public class DiagnoseController extends ApiController {
         }
         try {
             JSONObject json = new JSONObject(body);
-            // Let op: GraphQL geeft bij een fout tóch status 200, met "errors" in het antwoord
+
             if (json.has("errors")) {
                 System.err.println("GraphQL fout bij diagnose: " + json.get("errors"));
                 return ResponseEntity.status(500).body(json.get("errors").toString());
@@ -93,8 +93,8 @@ public class DiagnoseController extends ApiController {
             return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
         }
 
-        // De zorgverlener van een nieuwe diagnose is altijd de ingelogde zorgverlener (uit de sessie).
-        // Zonder sessie (bijv. in de JUnit-tests) blijft de meegestuurde waarde staan.
+
+
         Object ingelogdeZorgverlener = sessie.getAttribute(LoginController.SESSIE_ZORGVERLENER);
         if (ingelogdeZorgverlener != null) {
             diagnose.put("zorgverlener_id", ingelogdeZorgverlener);

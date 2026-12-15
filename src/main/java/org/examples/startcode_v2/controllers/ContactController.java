@@ -43,8 +43,8 @@ public class ContactController extends ApiController {
 
     @PostMapping(value = "/insert")
     public ResponseEntity<String> insertContact(@RequestBody Map<String, Object> contact, HttpSession sessie) {
-        // De zorgverlener van een nieuw contact is altijd de ingelogde zorgverlener (uit de sessie),
-        // niet wat de browser meestuurt. Zonder sessie (bijv. in de JUnit-tests) blijft de meegestuurde waarde staan.
+
+
         Object ingelogdeZorgverlener = sessie.getAttribute(LoginController.SESSIE_ZORGVERLENER);
         if (ingelogdeZorgverlener != null) {
             contact.put("zorgverlener_persoon_id", ingelogdeZorgverlener);

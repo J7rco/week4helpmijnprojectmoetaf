@@ -14,24 +14,24 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Backend voor de zorgverlener (arts).
- *
- * Werkt precies zoals PatientController: de frontend praat met DEZE controller,
- * en deze controller stuurt het verzoek door naar Hasura (de database).
- *
- *   frontend  --->  /zorgverlener/...  (Spring, deze klasse)  --->  Hasura REST /zorgverlener/...  --->  database
- *
- * Een zorgverlener is ook een persoon. Daarom wordt bij insert/update eerst de persoon
- * opgeslagen (via PersoonController) en daarna de rij in de tabel zorgverlener.
- */
+
+
+
+
+
+
+
+
+
+
+
 @RestController
 @RequestMapping(path = "/zorgverlener")
 public class ZorgverlenerController extends ApiController {
-    // Moet gelijk zijn aan het pad van de REST-endpoints in Hasura!
+
     private final String REQUESTMAPPING = "/zorgverlener";
 
-    // Naam van de id-kolom in de tabel zorgverlener.
+
     private static final String ID_KOLOM = "persoon_id";
 
     @Autowired
@@ -39,26 +39,26 @@ public class ZorgverlenerController extends ApiController {
     @Autowired
     private PersoonController persoonController;
 
-    // ---------- Ophalen (GET) ----------
 
-    /** Alle zorgverleners. */
+
+
     @GetMapping(value = "/all")
     public ResponseEntity<String> getAll() {
         return sendGetRequest(REQUESTMAPPING + "/all", true);
     }
 
-    /** Eén zorgverlener op id. */
+
     @GetMapping(value = "/get/{id}")
     public ResponseEntity<String> getZorgverlenerById(@PathVariable String id) {
         return sendGetRequest(REQUESTMAPPING + "/get/" + id, true);
     }
 
-    // ---------- Toevoegen / wijzigen (POST) ----------
 
-    /**
-     * Nieuwe zorgverlener. De frontend stuurt één plat JSON-object met persoonvelden én zorgverlenervelden, bijv.
-     * {"roepnaam": "Jan", "achternaam": "Jansen", "systeemrol": "arts", "specialisme": "psychiater"}
-     */
+
+
+
+
+
     @PostMapping(value = "/insert")
     public ResponseEntity<String> insertZorgverlener(@RequestBody Map<String, Object> zorgverlener) throws JsonProcessingException {
 
@@ -73,7 +73,7 @@ public class ZorgverlenerController extends ApiController {
         return sendPostRequest(REQUESTMAPPING + "/insert", superObj.toString(), true);
     }
 
-    /** Zorgverlener wijzigen. Het id moet in de body staan als "persoon_id" of "persoonid". */
+
     @PostMapping(value = "/update")
     public ResponseEntity<String> updateZorgverlener(@RequestBody Map<String, Object> zorgverlener) {
         Object id = haalId(zorgverlener);

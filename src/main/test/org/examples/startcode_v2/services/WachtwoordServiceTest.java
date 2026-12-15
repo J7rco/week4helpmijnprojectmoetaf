@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Tests voor het versleutelen van wachtwoorden. Heeft geen database nodig. */
+
 class WachtwoordServiceTest {
 
     private final WachtwoordService service = new WachtwoordService();
@@ -32,7 +32,7 @@ class WachtwoordServiceTest {
 
     @Test
     void zelfdeWachtwoordGeeftElkeKeerEenAndereHash() {
-        // door de willekeurige salt
+
         assertNotEquals(service.maakHash("Geheim123!"), service.maakHash("Geheim123!"));
     }
 

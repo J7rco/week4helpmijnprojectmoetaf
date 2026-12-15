@@ -25,7 +25,7 @@ class DiagnoseControllerTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    // ---------- Hulpmethodes ----------
+
 
     private JsonNode doeGet(String url) throws Exception {
         String body = mvc.perform(get(url))
@@ -111,7 +111,7 @@ class DiagnoseControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------- Losse CRUD-tests ----------
+
 
     @Test
     void insertMaaktNieuweDiagnoseAan() throws Exception {

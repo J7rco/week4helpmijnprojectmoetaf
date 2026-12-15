@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Zelfde opzet als PatientControllerTest, maar dan voor /zorgverlener. */
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class ZorgverlenerControllerTest {
@@ -24,7 +24,7 @@ class ZorgverlenerControllerTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    // ---------- Hulpmethodes ----------
+
 
     private JsonNode doeGet(String url) throws Exception {
         String body = mvc.perform(get(url))
@@ -35,7 +35,7 @@ class ZorgverlenerControllerTest {
         return mapper.readTree(body);
     }
 
-    /** Hasura zet het resultaat onder één sleutel, bijv. {"zorgverlener": [...]}. */
+
     private JsonNode haalResultaat(JsonNode antwoord) {
         assertTrue(antwoord.isObject(), "Hasura gaf geen JSON-object terug: " + antwoord);
         assertTrue(antwoord.size() > 0, "Het antwoord van Hasura is leeg");
@@ -52,7 +52,7 @@ class ZorgverlenerControllerTest {
         return resultaat;
     }
 
-    // ---------- Tests ----------
+
 
     @Test
     void getAllGeeftLijstMetZorgverleners() throws Exception {

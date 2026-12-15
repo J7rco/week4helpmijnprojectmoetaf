@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@RestController // This means that this class is a Controller
+@RestController
 @RequestMapping(path="/persoon")
 public class PersoonController extends ApiController {
-    private final String REQUESTMAPPING = "/persoon"; // this MUST equal the requestmapping in hasura!
+    private final String REQUESTMAPPING = "/persoon";
     @Autowired
     private ControllerService controllerService;
 

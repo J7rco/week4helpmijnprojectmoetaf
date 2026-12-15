@@ -10,17 +10,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/*
- * CRUD voor woonsituaties. Een patiënt kan meerdere woonsituaties hebben.
- *
- *   GET    /woonsituatie/patient/{persoonId}  -> alle woonsituaties van een patiënt   {"woonsituatie": [...]}
- *   GET    /woonsituatie/get/{woonId}         -> één woonsituatie                     {"woonsituatie_by_pk": {...}}
- *   POST   /woonsituatie/insert               -> nieuwe woonsituatie                  {"insert_woonsituatie_one": {"woon_id": ..}}
- *   POST   /woonsituatie/update               -> bestaande woonsituatie wijzigen      {"update_woonsituatie_by_pk": {"woon_id": ..}}
- *   DELETE /woonsituatie/delete/{woonId}      -> woonsituatie verwijderen             {"delete_woonsituatie_by_pk": {"woon_id": ..}}
- *
- * De queries gaan direct naar Hasura's GraphQL-adres, dus je hoeft in Hasura geen REST-endpoints te maken.
- */
+
+
+
+
+
+
+
+
+
+
+
 @RestController
 @RequestMapping(path = "/woonsituatie")
 public class WoonsituatieController extends ApiController {
@@ -28,14 +28,14 @@ public class WoonsituatieController extends ApiController {
     @Value("${hasura-graphqlURL}")
     private String graphqlUrl;
 
-    // Alle kolommen die we ophalen
+
     private static final String VELDEN = "woon_id persoon_id datum woningtype woonomstandigheid woningaanpassing toelichting";
 
-    // Kolommen die de frontend mag invullen (woon_id maakt de database zelf aan)
+
     private static final List<String> INVULBARE_VELDEN =
             List.of("datum", "woningtype", "woonomstandigheid", "woningaanpassing", "toelichting");
 
-    // ---------- READ ----------
+
 
     @GetMapping("/patient/{persoonId}")
     public ResponseEntity<String> getVanPatient(@PathVariable String persoonId) {
@@ -58,8 +58,8 @@ public class WoonsituatieController extends ApiController {
         return stuurGraphql(query, new JSONObject().put("id", id));
     }
 
-    // ---------- CREATE ----------
-    // Verwacht: {"persoon_id": 1, "datum": "2026-12-17", "woningtype": "WOONB", ...}
+
+
 
     @PostMapping("/insert")
     public ResponseEntity<String> insert(@RequestBody Map<String, Object> body) {
@@ -74,8 +74,8 @@ public class WoonsituatieController extends ApiController {
         return stuurGraphql(mutation, new JSONObject().put("w", woonsituatie));
     }
 
-    // ---------- UPDATE ----------
-    // Verwacht: {"woon_id": 5, "datum": "...", "woningtype": "...", ...}
+
+
 
     @PostMapping("/update")
     public ResponseEntity<String> update(@RequestBody Map<String, Object> body) {
@@ -90,7 +90,7 @@ public class WoonsituatieController extends ApiController {
                 .put("w", alleenInvulbareVelden(body)));
     }
 
-    // ---------- DELETE ----------
+
 
     @DeleteMapping("/delete/{woonId}")
     public ResponseEntity<String> delete(@PathVariable String woonId) {
@@ -102,9 +102,9 @@ public class WoonsituatieController extends ApiController {
         return stuurGraphql(mutation, new JSONObject().put("id", id));
     }
 
-    // ---------- hulpfuncties ----------
 
-    // Neemt alleen de kolommen over die mogen; lege velden worden NULL in de database
+
+
     private JSONObject alleenInvulbareVelden(Map<String, Object> body) {
         JSONObject obj = new JSONObject();
         for (String veld : INVULBARE_VELDEN) {
@@ -115,7 +115,7 @@ public class WoonsituatieController extends ApiController {
         return obj;
     }
 
-    // "12" of 12 -> 12; iets anders -> null
+
     private Integer naarGetal(Object waarde) {
         if (waarde == null) return null;
         try {
@@ -125,7 +125,7 @@ public class WoonsituatieController extends ApiController {
         }
     }
 
-    // Stuurt een GraphQL-query of -mutation naar Hasura en geeft het stuk binnen "data" terug
+
     private ResponseEntity<String> stuurGraphql(String query, JSONObject variabelen) {
         String requestBody = new JSONObject()
                 .put("query", query)
@@ -139,7 +139,7 @@ public class WoonsituatieController extends ApiController {
         }
         try {
             JSONObject json = new JSONObject(body);
-            // GraphQL geeft bij een fout tóch status 200, met "errors" in het antwoord
+
             if (json.has("errors")) {
                 System.err.println("GraphQL fout bij woonsituatie: " + json.get("errors"));
                 return ResponseEntity.status(500).body(json.get("errors").toString());

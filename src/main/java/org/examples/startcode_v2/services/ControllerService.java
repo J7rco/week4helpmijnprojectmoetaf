@@ -22,8 +22,8 @@ public class ControllerService {
         JSONObject obj = new JSONObject();
         for (DataExtractionParameter param : parameters){
             if (map.get(param.getParameter()) == null && !param.getRequired()){
-                // JSONObject does not allow null, so it has to be replaced with this constant. When stringified, it still presents as a regular null.
-                obj.put(param.getParameter(), JSONObject.NULL); // do not do this for required parameters, Hasura does not like nulls for required columns
+
+                obj.put(param.getParameter(), JSONObject.NULL);
             } else {
                 obj.put(param.getParameter(), map.get(param.getParameter()));
             }

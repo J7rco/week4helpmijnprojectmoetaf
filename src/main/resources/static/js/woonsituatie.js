@@ -101,7 +101,7 @@ function toonWoonsituaties(woonsituaties) {
             rij.append(td)
         })
 
-        // de knoppen
+
         const bewerkKnop = document.createElement("button")
         bewerkKnop.type = "button"
         bewerkKnop.className = "btn btn-sm"

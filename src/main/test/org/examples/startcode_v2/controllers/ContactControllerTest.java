@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Zelfde opzet als ZorgverlenerControllerTest, maar dan voor /contact. */
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class ContactControllerTest {
@@ -25,7 +25,7 @@ class ContactControllerTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    // ---------- Hulpmethodes ----------
+
 
     private JsonNode doeGet(String url) throws Exception {
         String body = mvc.perform(get(url))
@@ -36,7 +36,7 @@ class ContactControllerTest {
         return mapper.readTree(body);
     }
 
-    /** Hasura zet het resultaat onder één sleutel, bijv. {"contact": [...]}. */
+
     private JsonNode haalResultaat(JsonNode antwoord) {
         assertTrue(antwoord.isObject(), "Hasura gaf geen JSON-object terug: " + antwoord);
         assertTrue(antwoord.size() > 0, "Het antwoord van Hasura is leeg");
@@ -45,15 +45,15 @@ class ContactControllerTest {
 
     private JsonNode eersteContact(JsonNode resultaat) {
         if (resultaat == null || resultaat.isNull()) {
-            return null;                                          // bijv. {"contact_by_pk": null}
+            return null;
         }
         if (resultaat.isArray()) {
-            return resultaat.isEmpty() ? null : resultaat.get(0); // bijv. {"contact": [ ... ]}
+            return resultaat.isEmpty() ? null : resultaat.get(0);
         }
-        return resultaat;                                         // bijv. {"contact_by_pk": { ... }}
+        return resultaat;
     }
 
-    // ---------- Tests ----------
+
 
     @Test
     void getAllGeeftLijstMetContacten() throws Exception {

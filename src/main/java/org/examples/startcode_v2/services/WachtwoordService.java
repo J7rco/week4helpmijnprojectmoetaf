@@ -9,16 +9,16 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/**
- * Versleutelt wachtwoorden en controleert ze.
- *
- * We slaan NOOIT het wachtwoord zelf op, alleen een "hash": een vingerafdruk waaruit je het wachtwoord
- * niet kunt terugrekenen. We gebruiken PBKDF2 (zit in Java zelf, geen extra library nodig):
- *  - een willekeurige "salt" per wachtwoord: twee mensen met hetzelfde wachtwoord krijgen een andere hash;
- *  - heel vaak herhalen (ITERATIES): raden met een computer duurt daardoor erg lang.
- *
- * Opgeslagen vorm: pbkdf2_sha256$ITERATIES$SALT$HASH   (salt en hash in Base64)
- */
+
+
+
+
+
+
+
+
+
+
 @Service
 public class WachtwoordService {
 
@@ -30,7 +30,7 @@ public class WachtwoordService {
 
     private final SecureRandom random = new SecureRandom();
 
-    /** Maakt een nieuwe hash van een wachtwoord (bij account aanmaken). */
+
     public String maakHash(String wachtwoord) {
         byte[] salt = new byte[SALT_BYTES];
         random.nextBytes(salt);
@@ -39,7 +39,7 @@ public class WachtwoordService {
         return PREFIX + "$" + ITERATIES + "$" + b64.encodeToString(salt) + "$" + b64.encodeToString(hash);
     }
 
-    /** Klopt dit wachtwoord bij de opgeslagen hash? (bij inloggen) */
+
     public boolean klopt(String wachtwoord, String opgeslagenHash) {
         if (wachtwoord == null || opgeslagenHash == null) return false;
         String[] delen = opgeslagenHash.split("\\$");
@@ -49,7 +49,7 @@ public class WachtwoordService {
             byte[] salt = Base64.getDecoder().decode(delen[2]);
             byte[] verwacht = Base64.getDecoder().decode(delen[3]);
             byte[] berekend = pbkdf2(wachtwoord, salt, iteraties);
-            // MessageDigest.isEqual vergelijkt altijd alle bytes, zodat je aan de tijd niet kunt zien hoeveel er klopte
+
             return MessageDigest.isEqual(verwacht, berekend);
         } catch (IllegalArgumentException e) {
             return false;

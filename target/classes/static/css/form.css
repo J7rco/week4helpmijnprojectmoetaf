@@ -48,7 +48,7 @@
     height: 0;
 }
 
-/* colors for selected emojis */
+
 .val1 input[type=radio]:checked + label {
     color: var(--emoji-red);
 }

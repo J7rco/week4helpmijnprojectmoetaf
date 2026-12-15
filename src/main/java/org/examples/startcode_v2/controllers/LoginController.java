@@ -17,21 +17,21 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-/**
- * Inloggen, zoals in het project van de docent (LoginController op /login).
- *
- *   POST /login/get      {"emailadres": "...", "wachtwoord": "<SHA-256 uit de browser>"}  -> inloggen
- *   POST /login/insert   {"persoonid": 4, "emailadres": "...", "wachtwoord": "<SHA-256>"}  -> login aanmaken
- *   GET  /login/logout                                                                    -> uitloggen
- *   GET  /login/sessie   -> wie is er ingelogd?  {"ingelogd": true, "persoonid": 4, "naam": "...", "patientid": null}
- *   POST /login/patient  {"patientid": 1}  -> patiënt kiezen (voor later: URL's zonder ?patientID=)
- *
- * Wachtwoord: de browser hasht het eerst met SHA-256 (zoals bij de docent: nooit een onversleuteld
- * wachtwoord versturen). Die hash versleutelen we op de server NOG een keer met PBKDF2 + salt
- * (WachtwoordService), zodat een gelekte database weinig waard is.
- *
- * Wie er ingelogd is, bewaren we in de sessie van die gebruiker (HttpSession), niet in een gedeeld veld.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @RestController
 @RequestMapping(path = "/login")
 public class LoginController extends ApiController {
@@ -48,11 +48,11 @@ public class LoginController extends ApiController {
     @Autowired
     private WachtwoordService wachtwoordService;
 
-    // Hash van een nep-wachtwoord: gebruikt als het e-mailadres niet bestaat, zodat inloggen dan
-    // even lang duurt en je aan de tijd niet kunt zien welke e-mailadressen bestaan.
+
+
     private String nepHash;
 
-    // ---------- Inloggen ----------
+
 
     @PostMapping("/get")
     public ResponseEntity<String> getLogin(@RequestBody Map<String, Object> loginDetails, HttpServletRequest request) {
@@ -73,7 +73,7 @@ public class LoginController extends ApiController {
 
         JSONArray logins = data.getJSONArray("login");
         if (logins.isEmpty()) {
-            wachtwoordService.klopt(wachtwoord, nepHash());   // zelfde rekentijd als bij een bestaand account
+            wachtwoordService.klopt(wachtwoord, nepHash());
             return new ResponseEntity<>("E-mailadres of wachtwoord onjuist", HttpStatusCode.valueOf(401));
         }
         JSONObject login = logins.getJSONObject(0);
@@ -84,20 +84,20 @@ public class LoginController extends ApiController {
         int persoonId = login.getInt("persoonid");
         String naam = haalNaamOp(persoonId);
 
-        // Nieuwe sessie-id na inloggen, zodat een eventueel "gestolen" oude sessie-id niets meer waard is
+
         HttpSession sessie = request.getSession(true);
         request.changeSessionId();
         sessie.setAttribute(SESSIE_ZORGVERLENER, persoonId);
         sessie.setAttribute(SESSIE_NAAM, naam);
         sessie.removeAttribute(SESSIE_PATIENT);
 
-        // Zelfde vorm als bij de docent: {"login": [{"persoonid": ...}]}  (zonder wachtwoord!)
+
         JSONObject antwoord = new JSONObject().put("login",
                 new JSONArray().put(new JSONObject().put("persoonid", persoonId).put("naam", naam)));
         return new ResponseEntity<>(antwoord.toString(), HttpStatusCode.valueOf(200));
     }
 
-    // ---------- Login aanmaken ----------
+
 
     @PostMapping("/insert")
     public ResponseEntity<String> insertLogin(@RequestBody Map<String, Object> loginDetails) {
@@ -117,8 +117,8 @@ public class LoginController extends ApiController {
                 .put("wachtwoord", wachtwoordService.maakHash(wachtwoord))
                 .put("isactief", true);
 
-        // Eerst oude actieve logins van deze zorgverlener uitzetten, dan de nieuwe toevoegen.
-        // Dit staat in één mutation, dus het gebeurt allebei of geen van beide (zoals checkExistingLogins bij de docent).
+
+
         JSONObject data = stuurGraphql(
                 "mutation NieuweLogin($id: Int!, $login: login_insert_input!) { "
                         + "update_login(where: {persoonid: {_eq: $id}, isactief: {_eq: true}}, _set: {isactief: false}) { affected_rows } "
@@ -132,7 +132,7 @@ public class LoginController extends ApiController {
         return new ResponseEntity<>(data.getJSONObject("insert_login_one").toString(), HttpStatusCode.valueOf(200));
     }
 
-    // ---------- Uitloggen ----------
+
 
     @GetMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request) {
@@ -143,7 +143,7 @@ public class LoginController extends ApiController {
         return new ResponseEntity<>(new JSONObject().put("ingelogd", false).toString(), HttpStatusCode.valueOf(200));
     }
 
-    // ---------- Sessie ----------
+
 
     @GetMapping("/sessie")
     public ResponseEntity<String> getSessie(HttpSession sessie) {
@@ -173,7 +173,7 @@ public class LoginController extends ApiController {
         return getSessie(sessie);
     }
 
-    // ---------- Hulpfuncties ----------
+
 
     private String haalNaamOp(int persoonId) {
         JSONObject data = stuurGraphql(
@@ -199,7 +199,7 @@ public class LoginController extends ApiController {
         return nepHash;
     }
 
-    // Stuurt een GraphQL-query naar Hasura. Geeft het stuk "data" terug, of null als het misging.
+
     private JSONObject stuurGraphql(String query, JSONObject variabelen) {
         String requestBody = new JSONObject().put("query", query).put("variables", variabelen).toString();
         ResponseEntity<String> antwoord = sendPostRequest(graphqlUrl, requestBody, false);

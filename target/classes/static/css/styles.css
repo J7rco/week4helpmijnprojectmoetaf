@@ -1,4 +1,4 @@
-/*Emoji color constants*/
+
 :root{
     --emoji-red: red;
     --emoji-orange: orange;
@@ -42,8 +42,8 @@ body{
 }
 
 
-/*media queries allow for css rules to be applied if the screen matches some condition(s)*/
-/*in this case, if the screen width is more than or equal to min-width, the rules within the {} are applied*/
+
+
 @media (min-width: 768px){
     .metingValue{
         float: right;

@@ -1,5 +1,5 @@
 function getPatientID() {
-    // gekozen patiënt uit de sessie (zie utils.js); een oude link met ?patientID= werkt ook nog
+
     return getParamFromURL("patientID") || getGeselecteerdePatientID();
 }
 
@@ -273,8 +273,8 @@ function searchSnomedSymptoms() {
 
     $.getJSON("/snomed/symptoms", { search: searchTerm })
         .done(function (response) {
-            // Snowstorm geeft een pagina met `items` terug; accepteer ook een array
-            // zodat de frontend met beide responsevormen kan werken.
+
+
             const concepts = Array.isArray(response) ? response : (response.items || []);
             const results = concepts.map(function (concept) {
                 const preferredTerm = concept.pt?.term
