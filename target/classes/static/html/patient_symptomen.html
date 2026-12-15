@@ -30,7 +30,7 @@
 <header>
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="navbar" id="navbarSupportedContent">
-            <a class="nav-link" href="/html/patientlijst.html">Patiënten</a>
+            <a class="nav-link" href="/patients">Patiënten</a>
             <a
                     class="nav-link nav-logout"
                     href="javascript:void(0);"
@@ -45,7 +45,7 @@
 <main class="container mt-3">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>Symptomen van patiënt</h1>
-        <a href="javascript:history.back()" class="btn">
+        <a href="/patientDetails" class="btn">
             Terug naar patiënt
         </a>
     </div>
@@ -90,11 +90,26 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label for="symptomCourse" class="form-label">Beloop</label>
-                    <input id="symptomCourse" type="text" class="form-control" required>
+                    <select id="symptomCourse" class="form-select">
+                        <option value="" selected disabled hidden>Kies beloop</option>
+                        <option value="Onveranderd">Onveranderd</option>
+                        <option value="Verslechterd">Verslechterd</option>
+                        <option value="Verbeterd">Verbeterd</option>
+                        <option value="Fluctuerend">Fluctuerend</option>
+                        <option value="Niet meer aanwezig">Niet meer aanwezig</option>
+                    </select>
                 </div>
                 <div class="col-md-6">
                     <label for="symptomSeverity" class="form-label">Ernst</label>
-                    <input id="symptomSeverity" type="text" class="form-control" required>
+                    <select id="symptomSeverity" class="form-select">
+                        <option value="" selected disabled hidden>Kies ernst</option>
+                        <option value="Mild">Mild</option>
+                        <option value="Mild tot matig">Mild tot matig</option>
+                        <option value="Matig">Matig</option>
+                        <option value="Matig tot ernstig">Matig tot ernstig</option>
+                        <option value="Ernstig">Ernstig</option>
+                        <option value="Levensbedreigend">Levensbedreigend</option>
+                    </select>
                 </div>
                 <div class="col-12">
                     <label for="symptomExplanation" class="form-label">Toelichting (optioneel)</label>

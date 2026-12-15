@@ -1,0 +1,22 @@
+#login-card{
+    border: 1px black solid;
+    border-radius: 5px;
+    width: 30rem;
+    margin: auto;
+}
+
+.login-div{
+    width: fit-content;
+    display: flex;
+    margin: auto;
+    height: 100%;
+}
+
+#login-invalid{
+    color: red;
+    visibility: hidden;
+}
+
+#login-btn {
+    float: right
+}

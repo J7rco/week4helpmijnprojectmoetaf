@@ -51,9 +51,9 @@ const CONTACT_CODELIJSTEN = {
 let geselecteerdContactID = null   // welk contact staat in het formulier (null = nieuw)
 
 
-// Het patiëntnummer staat in de URL: contact.html?patientID=1
+// Gekozen patiënt uit de sessie (zie utils.js); een oude link met ?patientID= werkt ook nog
 function getContactPatientID() {
-    return getParamFromURL("patientID")
+    return getParamFromURL("patientID") || getGeselecteerdePatientID()
 }
 
 
@@ -61,50 +61,16 @@ function getContactPatientID() {
 function laadContactPagina() {
     const patientID = getContactPatientID()
     if (!patientID) {
-        displayAlert("contact_alert", "Geen patiëntnummer gevonden. Open deze pagina via de patiënt.", "danger")
+        displayAlert("contact_alert", "Geen patiënt gekozen. Open deze pagina via de patiënt.", "danger")
         return
     }
 
     // knop "Terug naar patiënt" naar de juiste patiënt laten gaan
-    document.getElementById("terugNaarPatient").href = "/html/patient.html?patientID=" + encodeURIComponent(patientID)
+    document.getElementById("terugNaarPatient").href = "/patientDetails"
 
     vulContactKeuzelijsten()
-    laadZorgverleners()
     laadContacten()
     nieuwContact()
-}
-
-
-// Vult de keuzelijst met zorgverleners (voor zorgverlener_persoon_id)
-function laadZorgverleners() {
-    $.getJSON("/zorgverlener/all", function (result) {
-        const zorgverleners = Object.values(result)[0] || []
-        const select = document.getElementById("inputZorgverlener")
-
-        select.innerHTML = ""
-        select.add(new Option("Kies een zorgverlener", ""))
-        select.options[0].disabled = true
-        select.options[0].selected = true
-
-        zorgverleners.forEach(function (z) {
-            select.add(new Option(zorgverlenerNaam(z), z.persoon_id))
-        })
-    }).fail(function () {
-        displayAlert("contact_alert", "Zorgverleners konden niet worden geladen", "danger")
-    })
-}
-
-
-// Maakt een leesbare naam van een zorgverlener
-function zorgverlenerNaam(z) {
-    const persoon = z.public_persoon || z      // naam staat in public_persoon, of direct in het object
-    const naam = [persoon.roepnaam || persoon.voornamen, persoon.voorvoegsels, persoon.achternaam]
-        .filter(Boolean)
-        .join(" ")
-    if (naam === "") {
-        return "Zorgverlener " + z.persoon_id
-    }
-    return naam
 }
 
 
@@ -171,7 +137,8 @@ function toonContacten(contacten) {
 }
 
 
-// Leest het formulier uit. Hier gaan patiënt-ID en zorgverlener-ID mee naar de database.
+// Leest het formulier uit. De patiënt komt uit de sessie; de zorgverlener vult de server zelf in
+// (de ingelogde zorgverlener, zie ContactController.insertContact).
 function leesContactFormulier() {
     return {
         datum_tijd: replaceEmptyStrWithNull(document.getElementById("inputDatumTijd").value),
@@ -180,8 +147,7 @@ function leesContactFormulier() {
         aanleiding_contact: replaceEmptyStrWithNull(document.getElementById("inputAanleiding").value),
         toelichting_reden_contact: replaceEmptyStrWithNull(document.getElementById("inputToelichtingReden").value),
         soep_verslag: replaceEmptyStrWithNull(document.getElementById("inputSoep").value),
-        patient_persoon_id: parseInt(getContactPatientID()),                                        // uit de URL
-        zorgverlener_persoon_id: parseInt(document.getElementById("inputZorgverlener").value) || null // uit de keuzelijst
+        patient_persoon_id: parseInt(getContactPatientID())
     }
 }
 
@@ -192,10 +158,6 @@ function contactOpslaan() {
 
     if (!contact.datum_tijd) {
         displayAlert("contact_alert", "Vul een datum en tijd in", "warning")
-        return
-    }
-    if (!contact.zorgverlener_persoon_id) {
-        displayAlert("contact_alert", "Kies een zorgverlener", "warning")
         return
     }
 
@@ -249,7 +211,6 @@ function bewerkContact(c) {
     document.getElementById("inputAanleiding").value = c.aanleiding_contact ? String(c.aanleiding_contact).trim() : ""
     document.getElementById("inputToelichtingReden").value = c.toelichting_reden_contact || ""
     document.getElementById("inputSoep").value = c.soep_verslag || ""
-    document.getElementById("inputZorgverlener").value = c.zorgverlener_persoon_id || ""
 
     document.getElementById("contactModus").textContent = "Je bewerkt het contact van " + datumTijdNL(c.datum_tijd)
 }
@@ -265,7 +226,6 @@ function nieuwContact() {
     document.getElementById("inputAanleiding").value = ""
     document.getElementById("inputToelichtingReden").value = ""
     document.getElementById("inputSoep").value = ""
-    document.getElementById("inputZorgverlener").value = ""
 
     document.getElementById("contactModus").textContent = "Nieuw contact"
 }

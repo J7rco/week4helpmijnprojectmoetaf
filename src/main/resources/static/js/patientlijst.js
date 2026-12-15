@@ -12,7 +12,11 @@ function toonPatienten() {
 
             const link = document.createElement("a")
             link.className = "text-decoration-none"
-            link.href = "/html/patient.html?patientID=" + encodeURIComponent(id)
+            link.href = "/patientDetails"
+            link.addEventListener("click", function (event) {
+                event.preventDefault()              // eerst de patiënt in de sessie zetten,
+                openPatientPagina(id, "/patientDetails")   // dan pas naar de pagina
+            })
             link.textContent = "Patient " + id
 
             const verwijderKnop = document.createElement("button")

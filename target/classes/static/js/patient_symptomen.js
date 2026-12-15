@@ -1,5 +1,6 @@
 function getPatientID() {
-    return new URLSearchParams(window.location.search).get("patientID");
+    // gekozen patiënt uit de sessie (zie utils.js); een oude link met ?patientID= werkt ook nog
+    return getParamFromURL("patientID") || getGeselecteerdePatientID();
 }
 
 function loadPatientSymptoms() {

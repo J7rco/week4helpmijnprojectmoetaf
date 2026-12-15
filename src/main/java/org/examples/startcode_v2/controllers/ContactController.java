@@ -3,6 +3,7 @@ package org.examples.startcode_v2.controllers;
 import org.examples.startcode_v2.ApiController;
 import org.examples.startcode_v2.DataExtractionParameterLists;
 import org.examples.startcode_v2.services.ControllerService;
+import jakarta.servlet.http.HttpSession;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
@@ -40,7 +41,14 @@ public class ContactController extends ApiController {
     }
 
     @PostMapping(value = "/insert")
-    public ResponseEntity<String> insertContact(@RequestBody Map<String, Object> contact) {
+    public ResponseEntity<String> insertContact(@RequestBody Map<String, Object> contact, HttpSession sessie) {
+        // De zorgverlener van een nieuw contact is altijd de ingelogde zorgverlener (uit de sessie),
+        // niet wat de browser meestuurt. Zonder sessie (bijv. in de JUnit-tests) blijft de meegestuurde waarde staan.
+        Object ingelogdeZorgverlener = sessie.getAttribute(LoginController.SESSIE_ZORGVERLENER);
+        if (ingelogdeZorgverlener != null) {
+            contact.put("zorgverlener_persoon_id", ingelogdeZorgverlener);
+        }
+
         JSONObject superObj = new JSONObject();
         superObj.put("contact", controllerService.extractDataFromMap(contact, DataExtractionParameterLists.CONTACT_LIST));
 

@@ -1,5 +1,6 @@
 package org.examples.startcode_v2.controllers;
 
+import jakarta.servlet.http.HttpSession;
 import org.examples.startcode_v2.ApiController;
 import org.examples.startcode_v2.DataExtractionParameterLists;
 import org.examples.startcode_v2.services.ControllerService;
@@ -87,9 +88,16 @@ public class DiagnoseController extends ApiController {
     }
 
     @PostMapping(value = "/insert")
-    public ResponseEntity<String> insertDiagnose(@RequestBody Map<String, Object> diagnose) {
+    public ResponseEntity<String> insertDiagnose(@RequestBody Map<String, Object> diagnose, HttpSession sessie) {
         if (diagnose == null || diagnose.get("patient_id") == null || diagnose.get("diagnosenaam") == null) {
             return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
+        }
+
+        // De zorgverlener van een nieuwe diagnose is altijd de ingelogde zorgverlener (uit de sessie).
+        // Zonder sessie (bijv. in de JUnit-tests) blijft de meegestuurde waarde staan.
+        Object ingelogdeZorgverlener = sessie.getAttribute(LoginController.SESSIE_ZORGVERLENER);
+        if (ingelogdeZorgverlener != null) {
+            diagnose.put("zorgverlener_id", ingelogdeZorgverlener);
         }
 
         JSONObject diagnoseObj = controllerService.extractDataFromMap(diagnose, DataExtractionParameterLists.DIAGNOSE_LIST);

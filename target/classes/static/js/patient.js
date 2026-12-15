@@ -1,5 +1,6 @@
+// Gekozen patiënt: uit de sessie (zie utils.js). Een oude link met ?patientID= werkt ook nog.
 function getPatientIDFromURL(){
-    return getParamFromURL("patientID")
+    return getParamFromURL("patientID") || getGeselecteerdePatientID()
 }
 
 function openPatientSymptoms() {
@@ -10,8 +11,7 @@ function openPatientSymptoms() {
         return;
     }
 
-    window.location.href =
-        "/html/patient_symptomen.html?patientID=" + encodeURIComponent(patientID);
+    openPatientPagina(patientID, "/symptomen");
 }
 
 function openPatientContacten() {
@@ -22,8 +22,7 @@ function openPatientContacten() {
         return;
     }
 
-    window.location.href =
-        "/html/contact.html?patientID=" + encodeURIComponent(patientID);
+    openPatientPagina(patientID, "/contacten");
 }
 
 function deletePatientCall(patientID){
@@ -138,8 +137,14 @@ function updatePatient(patient){
 
 function showPatientDetails(){
     const patientID = getPatientIDFromURL()
-    if (!patientID) return
-    sessionStorage.setItem("selectedPatientID", patientID)
+    if (!patientID) {
+        window.location.href = "/patients"     // geen patiënt gekozen: terug naar de lijst
+        return
+    }
+    // kwam je binnen via een oude link met ?patientID=, zet hem dan ook in de sessie
+    if (getParamFromURL("patientID")) {
+        kiesPatient(patientID)
+    }
     if (typeof toonDiagnosesVanPatient === "function") {
         toonDiagnosesVanPatient(patientID)
     }
@@ -219,7 +224,8 @@ function openNieuweDiagnose() {
         displayAlert("patient_update_alert", "Geen patiëntnummer gevonden.", "danger");
         return;
     }
-    window.location.href = "/html/diagnose.html?patientID=" + encodeURIComponent(patientID);
+    sessionStorage.removeItem("selectedDiagnoseID")   // nieuwe diagnose, dus geen bestaande geselecteerd
+    openPatientPagina(patientID, "/diagnose");
 }
 
 function  changeResult(){
