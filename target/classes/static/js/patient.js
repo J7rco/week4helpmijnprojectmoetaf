@@ -14,6 +14,18 @@ function openPatientSymptoms() {
         "/html/patient_symptomen.html?patientID=" + encodeURIComponent(patientID);
 }
 
+function openPatientContacten() {
+    const patientID = getPatientIDFromURL();
+
+    if (!patientID) {
+        displayAlert("patient_update_alert", "Geen patiëntnummer gevonden.", "danger");
+        return;
+    }
+
+    window.location.href =
+        "/html/contact.html?patientID=" + encodeURIComponent(patientID);
+}
+
 function deletePatientCall(patientID){
     return $.ajax(
         "/patient/delete/" + patientID,

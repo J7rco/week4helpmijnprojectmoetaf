@@ -188,3 +188,69 @@ function toonDiagnosesVanPatient(patientID) {
         displayAlert("patient_update_alert", "Diagnoses van patiënt konden niet worden geladen.", "danger");
     });
 }
+
+function searchSnomedDiagnose() {
+    const searchTerm = document.getElementById("snomedDiagnoseSearch").value.trim();
+    const resultsList = document.getElementById("snomedDiagnoseResults");
+
+    resultsList.replaceChildren();
+
+    if (searchTerm.length < 2) {
+        displayAlert("diagnose_alert", "Vul minstens twee letters in.", "warning");
+        return;
+    }
+
+    $.getJSON("/snomed/symptoms", { search: searchTerm })
+        .done(function (response) {
+            const concepts = Array.isArray(response) ? response : (response.items || []);
+            const results = concepts.map(function (concept) {
+                const preferredTerm = concept.pt?.term
+                    || concept.pt
+                    || concept.preferredTerm
+                    || concept.fsn?.term
+                    || concept.fsn
+                    || concept.descriptions?.find(function (description) {
+                        return description.active
+                            && (description.lang === "nl" || description.languageCode === "nl");
+                    })?.term;
+
+                return {
+                    code: concept.conceptId || concept.code,
+                    term: preferredTerm
+                };
+            }).filter(function (concept) {
+                return concept.code && concept.term;
+            });
+
+            if (results.length === 0) {
+                const empty = document.createElement("li");
+                empty.className = "list-group-item text-muted";
+                empty.textContent = "Geen SNOMED-resultaten gevonden.";
+                resultsList.appendChild(empty);
+                return;
+            }
+
+            results.forEach(function (concept) {
+                const item = document.createElement("li");
+                item.className = "list-group-item d-flex justify-content-between align-items-center";
+
+                const label = document.createElement("span");
+                label.textContent = concept.term + " (code: " + concept.code + ")";
+
+                const selectButton = document.createElement("button");
+                selectButton.type = "button";
+                selectButton.className = "btn btn-sm";
+                selectButton.textContent = "Kiezen";
+                selectButton.addEventListener("click", function () {
+                    document.getElementById("inputDiagnosenaam").value = concept.term;
+                    resultsList.replaceChildren();
+                });
+
+                item.append(label, selectButton);
+                resultsList.appendChild(item);
+            });
+        })
+        .fail(function () {
+            displayAlert("diagnose_alert", "De SNOMED-lijst kon niet worden doorzocht.", "danger");
+        });
+}

@@ -17,8 +17,8 @@
         <module name="fanta" />
         <module name="startcode_v2" />
         <module name="2.2opdracht" />
-        <module name="project2.2" />
         <module name="Fanta3" />
+        <module name="project2.2" />
       </profile>
     </annotationProcessing>
   </component>
