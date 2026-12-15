@@ -101,7 +101,8 @@ function nieuwePatientOpslaan(event) {
         document.getElementById("patientenLijst").innerHTML = ""
         toonPatienten()
         displayAlert("lijst_alert", "Patiënt toegevoegd!", "success")
-    }).fail(function () {
-        displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen, probeer het later nog eens", "danger")
+    }).fail(function (result) {
+        const fout = result.responseText || "Onbekende fout"
+        displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen: " + fout, "danger")
     })
 }

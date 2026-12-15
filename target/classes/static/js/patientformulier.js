@@ -2,7 +2,7 @@
 const CODELIJSTEN = {
     inputGeslacht: {
         "M": "Man",
-        "F": "Vrouw",
+        "V": "Vrouw",
         "X": "Anders"
     },
     WoningTypeCodelijst: {
@@ -54,7 +54,7 @@ function vulSelect(select, opties) {
 }
 
 function laadPatientFormulier(formSelector, callback) {
-    $(formSelector).load("/html/patientformulier.html", function (response, status) {
+    $(formSelector).load("/html/patientformulier.html?v=postcode-format", function (response, status) {
         if (status === "error") {
             console.error("patientformulier.html kon niet worden geladen")
             return

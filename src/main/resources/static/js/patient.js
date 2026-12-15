@@ -53,18 +53,16 @@ function callInsertPatient(patient){
 
 function insertPatient(){
     const patient = getBasicPatientObjFromForm()
-    try{
-        callInsertPatient(patient).then(data => insertBehandelCombinatie(data.insert_patient.returning[0].persoonid, getArtsId())).then(function(data){
+    callInsertPatient(patient).then(data => insertBehandelCombinatie(data.insert_patient.returning[0].persoonid, getArtsId())).then(function(data){
             if (data.responseText !== "FAIL" && data.insert_artsbehandeltpatient.affected_rows === 1){
                 displayAlert("patient_new_alert", "Patiënt opgeslagen!", "success")
                 window.location.href = "/patients"
             } else {
                 displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen, probleer het later nog eens", "danger")
             }
+        }).fail(function(result){
+            displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen: " + (result.responseText || "Onbekende fout"), "danger")
         })
-    } catch {
-        displayAlert("patient_new_alert", "Patiënt kon niet worden opgeslagen, probleer het later nog eens", "danger")
-    }
 
 }
 
@@ -79,7 +77,7 @@ function getBasicPatientObjFromForm(){
         "geslacht": replaceEmptyStrWithNull(document.getElementById("inputGeslacht").value),
         "geboortedatum": replaceEmptyStrWithNull(document.getElementById("inputGebdat").value),
         "straat":replaceEmptyStrWithNull(document.getElementById("inputStraat").value),
-        "postcode":replaceEmptyStrWithNull(document.getElementById("inputPostcode").value),
+        "postcode":replaceEmptyStrWithNull(document.getElementById("inputPostcode").value.replace(/\s+/g, "").toUpperCase()),
         "huisnummer":replaceEmptyStrWithNull(document.getElementById("inputHuisnummer").value),
         "woonplaats":replaceEmptyStrWithNull(document.getElementById("inputWoonplaats").value),
         "gemeente":replaceEmptyStrWithNull(document.getElementById("inputGemeente").value),
