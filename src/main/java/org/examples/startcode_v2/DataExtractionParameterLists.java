@@ -1,6 +1,5 @@
 package org.examples.startcode_v2;
 
-import javax.xml.crypto.Data;
 import java.util.List;
 
 public final class DataExtractionParameterLists {
