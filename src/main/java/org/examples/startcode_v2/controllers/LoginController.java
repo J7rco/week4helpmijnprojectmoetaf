@@ -18,20 +18,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @RestController
 @RequestMapping(path = "/login")
 public class LoginController extends ApiController {

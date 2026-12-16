@@ -10,17 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-
-
-
-
-
-
-
-
-
-
-
 @RestController
 @RequestMapping(path = "/woonsituatie")
 public class WoonsituatieController extends ApiController {

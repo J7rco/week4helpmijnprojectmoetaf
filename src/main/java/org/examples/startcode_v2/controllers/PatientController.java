@@ -42,7 +42,6 @@ public class PatientController extends ApiController {
             return new ResponseEntity<>(FAILEDREQUEST, HttpStatusCode.valueOf(400));
         }
 
-
         JSONObject persoonObj = new JSONObject(persoon);
         persoonObj.put("systeemrol", "pat");
 
